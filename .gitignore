@@ -102,3 +102,9 @@ app.*.map.json
 09-week-9-ai-assisted-development/week9_notes_search/
 09-week-9-ai-assisted-development/screenshots/*.py
 09-week-9-ai-assisted-development/*_output.txt
+
+# Week 10: yang di-push hanya README.md, lib/, test/, docs/, screenshots/*.png
+# (project week10_ai_chat/ tetap ada lokal agar analyze/test/build jalan)
+10-week-10-ai-feature-integration/week10_ai_chat/
+10-week-10-ai-feature-integration/screenshots/*.py
+10-week-10-ai-feature-integration/*_output.txt

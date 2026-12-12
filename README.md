@@ -5,7 +5,7 @@ Mobile — Jurusan Teknologi Informasi, Politeknik Negeri Malang. Semua
 dikerjakan pakai Flutter SDK dan bahasa Dart. Tiap folder minggu isinya
 lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_09-blue)](portfolio-summary.md)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_10-blue)](portfolio-summary.md)
 
 ## Profil
 
@@ -27,7 +27,7 @@ lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 | 07 | Clean Architecture | Selesai | [`07-...`](07-week-7-clean-architecture) |
 | 08 | Mid Project Review & Code Review | Selesai | [`08-...`](08-week-8-mid-project-review) |
 | 09 | AI-assisted Development / Vibe Coding | Selesai | [`09-...`](09-week-9-ai-assisted-development) |
-| 10 | AI Feature Integration | Belum mulai | [`10-...`](10-week-10-ai-feature-integration) |
+| 10 | AI Feature Integration | Selesai | [`10-...`](10-week-10-ai-feature-integration) |
 | 11 | Performance Optimization | Belum mulai | [`11-...`](11-week-11-performance-optimization) |
 | 12 | Testing & Quality Assurance | Belum mulai | [`12-...`](12-week-12-testing-quality-assurance) |
 | 13 | CI/CD & Automation | Belum mulai | [`13-...`](13-week-13-ci-cd-automation) |
@@ -98,6 +98,23 @@ Belajar GitFlow (`develop` + `fix/*`), bikin issue + PR kecil (28 tambah /
 1 hapus), review 5 temuan (2 saya terima, 2 saya tolak pakai bukti), tiga
 mesin hijau (format/analyze/test, 17 lulus), plus CI portofolio.
 Selengkapnya: [`08-.../README.md`](08-week-8-mid-project-review/README.md)
+
+### Minggu 9 — AI-assisted development
+
+Tambah fitur pencarian catatan (judul/isi + empty state) lewat workflow
+AI-assisted (generate → verify → test → refactor → explain). Filter dipindah
+dari widget ke domain use case `SearchNotes` (murni Dart, grep steril 0).
+Bukti test merah: query `BELANJA` gagal di draf awal (case-sensitive),
+lalu lulus setelah normalisasi di domain. 25 test lulus, analyze bersih.
+Selengkapnya: [`09-.../README.md`](09-week-9-ai-assisted-development/README.md)
+
+### Minggu 10 — Integrasi fitur AI
+
+Integrasi chat AI (Google Gemini) ke project notes. API key di
+`flutter_secure_storage` (bukan di kode), Dio + `gemini-1.5-flash`,
+error handling per tipe (timeout/koneksi/HTTP), fallback coba lagi,
+dan halaman obrolan di `lib/features/ai/`. 32 test lulus, analyze bersih.
+Selengkapnya: [`10-.../README.md`](10-week-10-ai-feature-integration/README.md)
 
 ## Cara jalanin salah satu project
 
