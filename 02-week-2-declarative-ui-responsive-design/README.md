@@ -75,8 +75,7 @@ dan empat kartu: Assignments, Attendance, GPA, Current Week.
 ![Academic lebar](screenshots/academic-lebar.jpeg)
 
 Screenshot diambil dari aplikasi yang dijalankan di **Chrome (web) viewport
-mobile 390x844** memakai skrip `screenshots/take_screenshots.py`
-(Playwright + Chrome headless atas hasil `flutter build web`).
+mobile 390x844**.
 
 **Hasil test — semua lolos.**
 ![Hasil test](screenshots/test.jpeg)
@@ -124,7 +123,6 @@ Membuat ulang screenshot:
 
 ```bash
 flutter build web --release
-python screenshots/take_screenshots.py
 ```
 
 ## Refleksi

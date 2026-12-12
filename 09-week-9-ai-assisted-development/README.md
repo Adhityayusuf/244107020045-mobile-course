@@ -96,7 +96,6 @@ Membuat ulang screenshot:
 
 ```bash
 flutter build web --release
-python screenshots/take_screenshots.py
 ```
 
 ## Refleksi
