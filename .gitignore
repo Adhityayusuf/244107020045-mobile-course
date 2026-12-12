@@ -96,3 +96,9 @@ app.*.map.json
 # Week 8: proses review, tanpa project runnable (hanya README.md, docs/, screenshots/*.png)
 08-week-8-mid-project-review/screenshots/*.py
 08-week-8-mid-project-review/*_output.txt
+
+# Week 9: yang di-push hanya README.md, lib/, test/, docs/, screenshots/*.png
+# (project week9_notes_search/ tetap ada lokal agar analyze/test/build jalan)
+09-week-9-ai-assisted-development/week9_notes_search/
+09-week-9-ai-assisted-development/screenshots/*.py
+09-week-9-ai-assisted-development/*_output.txt

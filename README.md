@@ -5,7 +5,7 @@ Mobile — Jurusan Teknologi Informasi, Politeknik Negeri Malang. Semua
 dikerjakan pakai Flutter SDK dan bahasa Dart. Tiap folder minggu isinya
 lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_08-blue)](portfolio-summary.md)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_09-blue)](portfolio-summary.md)
 
 ## Profil
 
@@ -26,7 +26,7 @@ lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 | 06 | Authentication, Security & FCM | Selesai | [`06-...`](06-week-6-authentication-security-fcm) |
 | 07 | Clean Architecture | Selesai | [`07-...`](07-week-7-clean-architecture) |
 | 08 | Mid Project Review & Code Review | Selesai | [`08-...`](08-week-8-mid-project-review) |
-| 09 | AI-assisted Development / Vibe Coding | Belum mulai | [`09-...`](09-week-9-ai-assisted-development) |
+| 09 | AI-assisted Development / Vibe Coding | Selesai | [`09-...`](09-week-9-ai-assisted-development) |
 | 10 | AI Feature Integration | Belum mulai | [`10-...`](10-week-10-ai-feature-integration) |
 | 11 | Performance Optimization | Belum mulai | [`11-...`](11-week-11-performance-optimization) |
 | 12 | Testing & Quality Assurance | Belum mulai | [`12-...`](12-week-12-testing-quality-assurance) |
