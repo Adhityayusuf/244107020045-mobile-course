@@ -5,7 +5,7 @@ Mobile — Jurusan Teknologi Informasi, Politeknik Negeri Malang. Semua
 dikerjakan pakai Flutter SDK dan bahasa Dart. Tiap folder minggu isinya
 lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_10-blue)](portfolio-summary.md)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_11-blue)](portfolio-summary.md)
 
 ## Profil
 
@@ -28,7 +28,7 @@ lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 | 08 | Mid Project Review & Code Review | Selesai | [`08-...`](08-week-8-mid-project-review) |
 | 09 | AI-assisted Development / Vibe Coding | Selesai | [`09-...`](09-week-9-ai-assisted-development) |
 | 10 | AI Feature Integration | Selesai | [`10-...`](10-week-10-ai-feature-integration) |
-| 11 | Performance Optimization | Belum mulai | [`11-...`](11-week-11-performance-optimization) |
+| 11 | Performance Optimization | Selesai | [`11-...`](11-week-11-performance-optimization) |
 | 12 | Testing & Quality Assurance | Belum mulai | [`12-...`](12-week-12-testing-quality-assurance) |
 | 13 | CI/CD & Automation | Belum mulai | [`13-...`](13-week-13-ci-cd-automation) |
 | 14 | Deployment & Monitoring | Belum mulai | [`14-...`](14-week-14-deployment-monitoring) |
@@ -115,6 +115,15 @@ Integrasi chat AI (Google Gemini) ke project notes. API key di
 error handling per tipe (timeout/koneksi/HTTP), fallback coba lagi,
 dan halaman obrolan di `lib/features/ai/`. 32 test lulus, analyze bersih.
 Selengkapnya: [`10-.../README.md`](10-week-10-ai-feature-integration/README.md)
+
+### Minggu 11 — Optimasi performa
+
+Optimasi project Week 10: `RepaintBoundary` di `NoteTile` (repaint
+terisolasi per tile), Riverpod `select` untuk `dirtyCountProvider`
+(re-build hanya saat nilai berubah), `const` di sub-widget,
+dan 4 test benchmark (`Stopwatch` dengan threshold numerik)
+sebagai bukti. 36 test lulus, analyze bersih.
+Selengkapnya: [`11-.../README.md`](11-week-11-performance-optimization/README.md)
 
 ## Cara jalanin salah satu project
 

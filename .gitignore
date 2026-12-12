@@ -108,3 +108,9 @@ app.*.map.json
 10-week-10-ai-feature-integration/week10_ai_chat/
 10-week-10-ai-feature-integration/screenshots/*.py
 10-week-10-ai-feature-integration/*_output.txt
+
+# Week 11: yang di-push hanya README.md, lib/, test/, docs/, screenshots/*.png
+# (project week11_perf/ tetap ada lokal agar analyze/test/build jalan)
+11-week-11-performance-optimization/week11_perf/
+11-week-11-performance-optimization/screenshots/*.py
+11-week-11-performance-optimization/*_output.txt
