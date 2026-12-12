@@ -1,145 +1,124 @@
 # Performance Report - Week 11
 
-Analisis profiling + temuan + optimasi yang saya terapkan di
-project `week11_perf` (basis `week10_ai_chat`).
+Laporan optimasi performa `week11_perf` (basis `week10_ai_chat`).
+Temuan mentahnya ada di [`performance-findings.md`](performance-findings.md).
 
 Nama: M.Adhitya Yusuf Al-Ayyubi (NIM 244107020045, Kelas TI-2H)
 
-## 1. Baseline (sebelum optimasi)
+## 1. Baseline sebelum optimasi
 
-Skenario profiling: buka daftar catatan, scroll cepat, buka detail, kembali,
-pull-to-refresh. Saya menjalankan `flutter run -d chrome` (profil web) dan
-`flutter analyze` + `flutter test` untuk baseline.
+Metode: harness `FrameTiming` internal (`/performance`), skenario tetap
+— 300 catatan, scroll otomatis 250 px per 50 ms selama 4,5 detik,
+diukur di build web Chrome. Di mesin saya tidak ada emulator atau
+perangkat Android yang terhubung, jadi angka frame ini adalah angka
+web, bukan angka HP. Saya tidak mengklaim sebaliknya.
 
-Baseline metrics (dari `flutter test` + inspect code):
-- `flutter analyze`: No issues
-- `flutter test`: 32 test lulus (sebelum tambah performance test)
-- `dart format`: 0 changed
-- Frame time: tidak diukur (butuh DevTools `flutter run --profile`
-  di device nyata; di Chrome profiling tidak akurat untuk frame
-  karena GPU berbeda)
+| Run | Frame | Jank | Rata-rata | P95 | Worst | Build | Raster |
+|---|---|---|---|---|---|---|---|
+| 1 | 181 | 2 (1,1%) | 7,48 ms | 12,10 ms | 113,20 ms | 3,19 ms | 4,29 ms |
+| 2 | 177 | 4 (2,3%) | 8,59 ms | 13,30 ms | 148,60 ms | 3,79 ms | 4,80 ms |
 
-Catatan: profiling frame-by-frame di Chrome kurang valid untuk
-pengukuran jank. Temuan saya datang dari **inspeksi kode**
-(rebuild berlebihan, closure di build, widget tidak const)
-dan **benchmark unit test** (Stopwatch).
+Bukti kedua yang lebih tajam: test rebuild **merah**. Saat toggle
+offline diubah, `NoteTile` di daftar ikut dibangun ulang karena
+halaman menonton `forceOfflineProvider` di level atas. Screenshot
+angka before ada di `screenshots/before-profile.png`.
 
-## 2. Temuan dari inspeksi kode
+## 2. Optimasi yang saya terapkan
 
-1. **Rebuild berlebih di `notes_page.dart`**: `ref.watch(dirtyCountProvider).value ?? 0`
-   re-build seluruh halaman setiap kali `FutureProvider` state
-   berganti (loading → data), padahal hanya `dirtyCount` yang perlu
-   di-watch.
-2. **Widget `NoteTile` tanpa `RepaintBoundary`**: repaint menjalar ke
-   tile lain saat satu item berubah.
-3. **Closure anonim di `ListView.builder`**: `onDismissed: (_) => ref.read(...)`
-   dan `onTap: () => context.push(...)` membuat closure baru tiap
-   frame — tidak optimal.
-4. **Sub-widget tidak `const`**: `Icon(Icons.sticky_note_2_outlined)`
-   di `NoteTile` bisa `const` tapi tidak ditandai.
-5. **Test belum ada**: tidak ada benchmark untuk filter atau build
-   list — sulit klaim "performa bagus" tanpa bukti.
+1. **Consumer scoped di halaman daftar** (dampak terbesar).
+   `_OfflineBanner`, `_SearchField`, `_SyncBar`, dan `_NotesList`
+   sekarang menonton providernya masing-masing. Halaman hanya
+   menonton `notesProvider`. Toggle offline sekarang hanya
+   membangun ulang banner, bukan daftar.
+2. **Riverpod `select`** — untuk `dirtyCountProvider` di `_SyncBar`
+   dan untuk tema di `_Root` (`darkModeProvider.select((v) => v.value ?? false)`).
+3. **`RepaintBoundary` eksplisit + `const`** di `NoteTile`.
+   Catatan jujur: `ListView.builder` sudah menambah boundary per
+   item secara otomatis, jadi boundary eksplisit ini terutama
+   menjaga tile saat dipakai di luar builder. Saya tidak
+   mengklaimnya sebagai sumber utama percepatan.
+4. **`dispose()` controller dialog** tambah catatan (memory,
+   temuan #6 di findings).
+5. **Harness + test sebagai bukti** — halaman benchmark FrameTiming
+   dan test performa yang mengukur rebuild, lazy loading, dan
+   kecepatan filter domain asli.
 
-## 3. Optimasi yang saya terapkan (minimal 3, sesuai codelab)
+`ListView.builder` sendiri sudah lazy dari Week 9; itu saya
+pertahankan, bukan saya klaim sebagai optimasi baru.
 
-### 3.1 Riverpod `select` untuk `dirtyCountProvider`
+## 3. Hasil setelah optimasi
 
-```dart
-// Sebelum:
-final dirtyCount = ref.watch(dirtyCountProvider).value ?? 0;
+Harness yang sama, skenario yang sama, 2 run:
 
-// Sesudah:
-final dirtyCount = ref.watch(dirtyCountProvider.select((p) => p.value ?? 0));
-```
+| Run | Frame | Jank | Rata-rata | P95 | Worst | Build | Raster |
+|---|---|---|---|---|---|---|---|
+| 1 | 180 | 3 (1,7%) | 7,88 ms | 12,60 ms | 119,50 ms | 3,26 ms | 4,61 ms |
+| 2 | 181 | 5 (2,8%) | 8,43 ms | 14,30 ms | 121,90 ms | 3,62 ms | 4,80 ms |
 
-Alasan: `select` hanya re-trigger saat `dirtyCount` berubah, bukan
-saat seluruh `FutureProvider` state berganti. Mengurangi rebuild
-berlebih di halaman daftar.
+Screenshot sesudah ada di `screenshots/after-profile.png`.
 
-### 3.2 `RepaintBoundary` di `NoteTile`
+**Interpretasi jujur:** angka frame harness praktis tidak berubah
+(rentang rata-rata before 7,48–8,59 ms dan after 7,88–8,43 ms
+saling tumpang tindih). Itu masuk akal: biaya scroll didominasi
+layout + raster tile yang terlihat, bukan oleh rebuild toggle.
+Klaim "frame jadi X% lebih cepat" akan jadi placebo kalau saya
+tulis dari angka sekecil ini.
 
-```dart
-return RepaintBoundary(
-  child: ListTile(...),
-);
-```
-
-Alasan: repaint terisolasi ke area tile yang berubah, tidak
-menjalar ke tile lain. Penting saat list panjang + scroll.
-
-### 3.3 `const` di sub-widget
-
-```dart
-leading: const Icon(Icons.sticky_note_2_outlined),
-if (note.dirty) const DirtyBadge(),
-```
-
-Alasan: `const` widget tidak di-build ulang setiap frame —
-Flutter langsung pakai instance yang sudah ada.
-
-### 3.4 Lazy loading sudah ada (confirm)
-
-`ListView.builder` sudah dipakai di `notes_page.dart` — saya tambahkan
-komentar eksplisit agar pembaca paham ini memang lazy (hanya bangun
-item di viewport). Tidak perlu ubah kode, hanya dokumentasi.
-
-### 3.5 Benchmark unit test
-
-Buat `test/performance_test.dart` berisi 4 test:
-- RepaintBoundary terpasang di `NoteTile`
-- `SearchNotes` filter 10.000 catatan < 50 ms
-- Build 200 `NoteTile` di `ListView.builder` < 500 ms
-- `FakeNoteRepository` handle 1000 catatan < 100 ms
+Yang benar-benar berubah bisa dibuktikan secara deterministik:
+test rebuild yang tadinya **merah** (NoteTile ikut rebuild saat
+toggle) sekarang **hijau** (tidak ada NoteTile di daftar widget
+kotor). Perbaikan saya ada di pekerjaan yang dibuang, bukan di
+angka frame web yang kebetulan.
 
 ## 4. Verifikasi
 
 ```
-flutter analyze → No issues found
-dart format --set-exit-if-changed lib test → 0 changed
-flutter test → 36 test lulus (32 lama + 4 performance test baru)
+flutter analyze                              -> No issues found!
+dart format --set-exit-if-changed lib test   -> 0 changed
+flutter test                                 -> 39 test lulus
 ```
 
-## 5. Hasil & trade-off
+Test performa di `test/performance_test.dart` (7 test): perhitungan
+`PerformanceSummary`, `RepaintBoundary` di `NoteTile`, benchmark
+`SearchNotes` asli 10.000 catatan < 50 ms, lazy loading 200 tile
+(< 20 terpasang), isolasi rebuild toggle offline, dan fetch 1.000
+catatan < 100 ms.
 
-| Optimasi | Dampak | Trade-off |
-|---|---|---|
-| `select` Riverpod | Kurangi rebuild halaman daftar | Sedikit overhead selector (abaikan di skala ini) |
-| `RepaintBoundary` | Repaint terisolasi | Sedikit memori tambahan per tile |
-| `const` sub-widget | Widget tidak di-build ulang | Harus disiplin di semua sub-widget |
-| Benchmark test | Bukti numerik performa | Tambah runtime test (4 test baru) |
+## 5. Trade-off
 
-**Optimasi terbesar dampak**: `RepaintBoundary` — di list panjang
-dengan scroll cepat, repaint terisolasi mencegah jank di frame
-berikutnya.
-
-**Verifikasi bukan placebo**: benchmark test memakai `Stopwatch`
-dengan threshold eksplisit (< 50 ms, < 500 ms, < 100 ms). Kalau
-performa turun, test gagal.
-
-**Kapan hindari premature optimization**: sebelum profiling nyata
-(`flutter run --profile` + DevTools). Kalau tidak ada bottleneck
-nyata, tambah `RepaintBoundary`/`select` justru bikin kode lebih
-rumit tanpa manfaat.
+- Consumer scoped membuat struktur widget lebih berlapis:
+  halaman daftar sekarang punya 4 widget kecil khusus. Yang dibayar
+  sepadan karena satu toggle tidak lagi menyentuh seluruh daftar.
+- `select` menambah satu baris yang harus dipahami pembaca baru,
+  tapi mencegah rebuild saat `AsyncValue` berganti loading → data.
+- `RepaintBoundary` eksplisit di tile yang sudah di dalam
+  `ListView.builder` praktis redundan — saya pertahankan karena
+  tile yang sama dipakai harness benchmark, dan risikonya kecil.
+- Harness FrameTiming di web headless punya varians antar-run
+  yang terlihat (worst frame 113–149 ms). Karena itu saya pakai
+  rentang 2 run, bukan satu angka tunggal.
 
 ## 6. Refleksi
 
 **Optimasi mana yang berdampak terbesar?**
-`RepaintBoundary` di `NoteTile` — di list panjang + scroll, repaint
-terisolasi mencegah jank. `select` juga penting tapi dampaknya
-tergantung frekuensi perubahan `dirtyCount`.
+Memisahkan banner offline (dan provider lain) jadi Consumer scoped.
+Bukan karena angka frame berubah — harness menunjukkan tidak
+berubah signifikan — tapi karena pekerjaan yang dibuang itu nyata
+dan bisa diukur test: sebelumnya 9 `NoteTile` ikut dibangun ulang
+oleh satu toggle kecil, sekarang nol.
 
 **Bagaimana verifikasi bukan placebo?**
-Benchmark test pakai `Stopwatch` dengan threshold numerik
-(< 50 ms, < 500 ms). Kalau optimasi tidak efektif, threshold
-gagal → test merah.
+Test rebuild-nya saya jalankan dulu di kode lama dan hasilnya
+merah. Jadi test itu terbukti bisa gagal; hijau sekarang bukan
+karena test-nya longgar. Benchmark `SearchNotes` juga sekarang
+memakai use case asli, bukan salinan. Sebaliknya, untuk frame
+harness saya justru melaporkan tidak ada perubahan signifikan —
+itu tanda pengukurannya tidak saya paksa jadi kabar baik.
 
-**Trade-off apa yang saya hadapi?**
-`const` di sub-widget — harus disiplin, kadang tricky kalau
-widget butuh parameter dinamis. `RepaintBoundary` tambah memori
-sedikit per tile, tapi jauh lebih kecil dibanding jank yang
-dicegah.
-
-**Kapan hindari premature optimization?**
-Sebelum ada profil nyata (DevTools `flutter run --profile`).
-Kalau tidak ada bottleneck, tambah optimasi bikin kode lebih
-rumit tanpa manfaat.
+**Kapan optimasi prematur dihindari?**
+Pagination, `CachedNetworkImage`, dan cache repository tidak saya
+tambah: data masih lokal SQLite skala kecil dan harness tidak
+menunjukkan bottleneck di jaringan/gambar. Kalau nanti daftar
+sampai ribuan item di perangkat nyata dan P95-nya buruk, urutan
+pertama yang saya kerjakan adalah pagination + profile ulang di
+device, bukan menebak dari kode.

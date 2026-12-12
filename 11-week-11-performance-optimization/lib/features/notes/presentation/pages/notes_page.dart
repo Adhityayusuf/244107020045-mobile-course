@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../providers/notes_providers.dart';
 import '../../../../data/providers.dart';
+import '../../domain/entities/note.dart';
 import '../widgets/note_tile.dart';
 import '../widgets/search_empty_state.dart';
 
@@ -46,50 +47,67 @@ class _NotesPageState extends ConsumerState<NotesPage> {
     ref.read(searchQueryProvider.notifier).clear();
   }
 
-  void _openAddDialog() {
+  Future<void> _openAddDialog() async {
     final titleCtrl = TextEditingController();
     final bodyCtrl = TextEditingController();
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Catatan baru'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: titleCtrl,
-                decoration: const InputDecoration(labelText: 'Judul'),
-                onSubmitted: (_) => FocusScope.of(dialogContext).nextFocus(),
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title: const Text('Catatan baru'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: titleCtrl,
+                  decoration: const InputDecoration(labelText: 'Judul'),
+                  onSubmitted: (_) => FocusScope.of(dialogContext).nextFocus(),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: bodyCtrl,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Isi (opsional)',
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Batal'),
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: bodyCtrl,
-                maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Isi (opsional)'),
+              FilledButton(
+                onPressed: () {
+                  final title = titleCtrl.text.trim();
+                  if (title.isEmpty) return;
+                  ref
+                      .read(notesProvider.notifier)
+                      .add(title: title, body: bodyCtrl.text.trim());
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text('Simpan'),
               ),
             ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final title = titleCtrl.text.trim();
-                if (title.isEmpty) return;
-                ref
-                    .read(notesProvider.notifier)
-                    .add(title: title, body: bodyCtrl.text.trim());
-                Navigator.of(dialogContext).pop();
-              },
-              child: const Text('Simpan'),
-            ),
-          ],
-        );
-      },
-    );
+          );
+        },
+      );
+    } finally {
+      // Langkah 5 (memory): controller dialog wajib dibuang setelah
+      // dialog tutup, kalau tidak ia menumpuk tiap kali dialog dibuka.
+      titleCtrl.dispose();
+      bodyCtrl.dispose();
+    }
+  }
+
+  void _openNote(Note note) {
+    context.push('/note/${note.id ?? 0}', extra: note);
+  }
+
+  void _removeNote(Note note) {
+    ref.read(notesProvider.notifier).remove(note.id!);
   }
 
   Future<void> _sync() async {
@@ -109,18 +127,22 @@ class _NotesPageState extends ConsumerState<NotesPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Optimasi Week 11: halaman hanya menonton `notesProvider`.
+    // Banner offline, kolom cari, sync bar, dan daftar masing-masing
+    // adalah Consumer scoped yang menonton providernya sendiri,
+    // jadi perubahan kecil (toggle offline, ketikan, dirtyCount)
+    // tidak lagi me-rebuild seluruh halaman termasuk daftar.
     final notesAsync = ref.watch(notesProvider);
-    // Optimasi 1 (Riverpod select): hanya re-build saat `dirtyCount`
-    // berubah, bukan saat seluruh `FutureProvider` state berganti.
-    final dirtyCount = ref.watch(
-      dirtyCountProvider.select((p) => p.value ?? 0),
-    );
-    final offline = ref.watch(forceOfflineProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Catatan Offline'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.speed_outlined),
+            tooltip: 'Benchmark performa',
+            onPressed: () => context.push('/performance'),
+          ),
           IconButton(
             icon: const Icon(Icons.cloud_outlined),
             tooltip: 'Data API',
@@ -154,96 +176,32 @@ class _NotesPageState extends ConsumerState<NotesPage> {
         ),
         data: (notes) {
           if (notes.isEmpty) {
-            return Center(
+            return const Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.sticky_note_2_outlined, size: 48),
-                  const SizedBox(height: 8),
-                  const Text('Belum ada catatan.'),
+                  SizedBox(height: 8),
+                  Text('Belum ada catatan.'),
                 ],
               ),
             );
           }
-          // Yang ditampilkan adalah hasil filter domain, bukan daftar mentah.
-          final query = ref.watch(searchQueryProvider);
-          final filtered = ref.watch(filteredNotesProvider);
           return Column(
             children: [
-              if (offline)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  color: Theme.of(context).colorScheme.tertiary
-                      .withValues(alpha: 0.12),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.wifi_off,
-                        size: 18,
-                        color: Theme.of(context).colorScheme.tertiary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Mode offline · data dari SQLite lokal',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.tertiary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: TextField(
-                  key: const Key('search-field'),
-                  controller: _searchCtrl,
-                  onChanged: _onSearchChanged,
-                  decoration: InputDecoration(
-                    hintText: 'Cari judul atau isi catatan…',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _searchCtrl.text.isEmpty
-                        ? null
-                        : IconButton(
-                            key: const Key('clear-search'),
-                            icon: const Icon(Icons.clear),
-                            onPressed: _resetSearch,
-                          ),
-                    isDense: true,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
+              const _OfflineBanner(),
+              _SearchField(
+                controller: _searchCtrl,
+                onChanged: _onSearchChanged,
+                onReset: _resetSearch,
               ),
-              _SyncBar(dirtyCount: dirtyCount, onSync: _sync),
+              _SyncBar(onSync: _sync),
               Expanded(
-                child: filtered.isEmpty
-                    ? SearchEmptyState(query: query, onReset: _resetSearch)
-                    : ListView.builder(
-                        // Optimasi 4 (lazy loading): ListView.builder hanya
-                        // membangun item yang terlihat di viewport.
-                        // NoteTile sudah const-friendly (lihat note_tile.dart).
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) {
-                          final note = filtered[index];
-                          return Dismissible(
-                            key: ValueKey(note.id ?? index),
-                            direction: DismissDirection.endToStart,
-                            onDismissed: (_) => ref
-                                .read(notesProvider.notifier)
-                                .remove(note.id!),
-                            child: NoteTile(
-                              note: note,
-                              onTap: () => context.push(
-                                '/note/${note.id ?? 0}',
-                                extra: note,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                child: _NotesList(
+                  onOpen: _openNote,
+                  onRemove: _removeNote,
+                  onResetSearch: _resetSearch,
+                ),
               ),
             ],
           );
@@ -253,14 +211,86 @@ class _NotesPageState extends ConsumerState<NotesPage> {
   }
 }
 
-class _SyncBar extends StatelessWidget {
-  const _SyncBar({required this.dirtyCount, required this.onSync});
+/// Banner mode offline — satu-satunya yang menonton `forceOfflineProvider`
+/// di halaman ini. Toggle offline tidak lagi menyentuh daftar.
+class _OfflineBanner extends ConsumerWidget {
+  const _OfflineBanner();
 
-  final int dirtyCount;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final offline = ref.watch(forceOfflineProvider);
+    if (!offline) return const SizedBox.shrink();
+    final color = Theme.of(context).colorScheme.tertiary;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      color: color.withValues(alpha: 0.12),
+      child: Row(
+        children: [
+          Icon(Icons.wifi_off, size: 18, color: color),
+          const SizedBox(width: 8),
+          Text(
+            'Mode offline · data dari SQLite lokal',
+            style: TextStyle(color: color),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kolom pencarian — menonton `searchQueryProvider` hanya untuk
+/// menampilkan tombol clear (select boolean), bukan seluruh halaman.
+class _SearchField extends ConsumerWidget {
+  const _SearchField({
+    required this.controller,
+    required this.onChanged,
+    required this.onReset,
+  });
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasQuery = ref.watch(searchQueryProvider.select((q) => q.isNotEmpty));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: TextField(
+        key: const Key('search-field'),
+        controller: controller,
+        onChanged: onChanged,
+        decoration: InputDecoration(
+          hintText: 'Cari judul atau isi catatan…',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: hasQuery
+              ? IconButton(
+                  key: const Key('clear-search'),
+                  icon: const Icon(Icons.clear),
+                  onPressed: onReset,
+                )
+              : null,
+          isDense: true,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bar sinkronisasi — menonton `dirtyCountProvider` lewat `select`,
+/// jadi hanya rebuild saat jumlah yang belum tersinkron berubah.
+class _SyncBar extends ConsumerWidget {
+  const _SyncBar({required this.onSync});
+
   final VoidCallback onSync;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dirtyCount = ref.watch(
+      dirtyCountProvider.select((p) => p.value ?? 0),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Row(
@@ -279,6 +309,43 @@ class _SyncBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Daftar catatan — satu-satunya Consumer yang menonton hasil filter.
+/// `ListView.builder` membuat item hanya untuk viewport (lazy), dan
+/// callback item adalah tear-off method di halaman, bukan closure
+/// inline baru di build.
+class _NotesList extends ConsumerWidget {
+  const _NotesList({
+    required this.onOpen,
+    required this.onRemove,
+    required this.onResetSearch,
+  });
+
+  final void Function(Note note) onOpen;
+  final void Function(Note note) onRemove;
+  final VoidCallback onResetSearch;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final query = ref.watch(searchQueryProvider);
+    final filtered = ref.watch(filteredNotesProvider);
+    if (filtered.isEmpty) {
+      return SearchEmptyState(query: query, onReset: onResetSearch);
+    }
+    return ListView.builder(
+      itemCount: filtered.length,
+      itemBuilder: (context, index) {
+        final note = filtered[index];
+        return Dismissible(
+          key: ValueKey(note.id ?? index),
+          direction: DismissDirection.endToStart,
+          onDismissed: (_) => onRemove(note),
+          child: NoteTile(note: note, onTap: () => onOpen(note)),
+        );
+      },
     );
   }
 }

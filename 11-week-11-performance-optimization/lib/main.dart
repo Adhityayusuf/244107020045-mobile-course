@@ -11,6 +11,7 @@ import 'data/providers.dart';
 import 'features/ai/presentation/pages/ai_chat_page.dart';
 import 'features/ai/presentation/providers/ai_providers.dart';
 import 'features/notes/domain/entities/note.dart';
+import 'features/performance/presentation/pages/performance_benchmark_page.dart';
 import 'features/notes/presentation/pages/note_detail_page.dart';
 import 'features/notes/presentation/pages/notes_page.dart';
 import 'features/notes/presentation/providers/notes_providers.dart';
@@ -123,6 +124,8 @@ _Demo _demoFor(String? demo) {
           forceOfflineProvider.overrideWith(_ForceOfflineTrueNotifier.new),
         ],
       );
+    case 'performance':
+      return const _Demo(route: '/performance');
     case 'settings':
       return _Demo(route: '/settings');
     case 'settings-dark':
@@ -222,7 +225,9 @@ class _Root extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = ref.watch(darkModeProvider).value ?? false;
+    // select: rebuild tema hanya saat nilai bool-nya berubah,
+    // bukan tiap AsyncValue loading -> data berganti.
+    final isDark = ref.watch(darkModeProvider.select((v) => v.value ?? false));
     return MaterialApp.router(
       title: 'Week 11 - Notes Perf Optimization',
       debugShowCheckedModeBanner: false,
@@ -263,6 +268,10 @@ class _Root extends ConsumerWidget {
           GoRoute(
             path: '/ai-chat',
             builder: (context, state) => const AiChatPage(),
+          ),
+          GoRoute(
+            path: '/performance',
+            builder: (context, state) => const PerformanceBenchmarkPage(),
           ),
         ],
       ),

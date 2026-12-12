@@ -118,11 +118,12 @@ Selengkapnya: [`10-.../README.md`](10-week-10-ai-feature-integration/README.md)
 
 ### Minggu 11 — Optimasi performa
 
-Optimasi project Week 10: `RepaintBoundary` di `NoteTile` (repaint
-terisolasi per tile), Riverpod `select` untuk `dirtyCountProvider`
-(re-build hanya saat nilai berubah), `const` di sub-widget,
-dan 4 test benchmark (`Stopwatch` dengan threshold numerik)
-sebagai bukti. 36 test lulus, analyze bersih.
+Optimasi project Week 10: halaman daftar dipecah jadi Consumer scoped
+(banner offline, pencarian, sync bar, daftar) supaya toggle kecil tidak
+me-rebuild seluruh daftar — test rebuild-nya merah di kode lama lalu
+hijau. Ditambah `select` Riverpod, `RepaintBoundary`, dispose controller
+dialog, dan harness FrameTiming before/after (angka frame tidak berubah
+signifikan, yang dibuang adalah rebuild-nya). 39 test lulus, analyze bersih.
 Selengkapnya: [`11-.../README.md`](11-week-11-performance-optimization/README.md)
 
 ## Cara jalanin salah satu project

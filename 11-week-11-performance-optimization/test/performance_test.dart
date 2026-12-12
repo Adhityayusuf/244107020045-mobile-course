@@ -1,36 +1,68 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:week11_perf/core/performance_metrics.dart';
+import 'package:week11_perf/data/providers.dart';
 import 'package:week11_perf/features/notes/domain/entities/note.dart';
+import 'package:week11_perf/features/notes/domain/usecases/search_notes.dart';
+import 'package:week11_perf/features/notes/presentation/pages/notes_page.dart';
+import 'package:week11_perf/features/notes/presentation/providers/notes_providers.dart';
 import 'package:week11_perf/features/notes/presentation/widgets/note_tile.dart';
 
 import 'fakes.dart';
 
+Note _note(int i) => Note(
+  id: i,
+  title: 'Catatan $i',
+  body: 'Isi catatan $i',
+  updatedAt: DateTime(2026, 10, 1).add(Duration(minutes: i)),
+  dirty: i.isEven,
+);
+
 void main() {
-  // --------------------------------------------------------------------------
-  // Test 1: RepaintBoundary terpasang di NoteTile.
-  // --------------------------------------------------------------------------
+  group('PerformanceSummary', () {
+    test('menghitung rata-rata, P95, worst, dan jank dari durasi mentah', () {
+      final summary = PerformanceSummary.fromDurations(
+        buildSamples: [
+          for (var i = 0; i < 20; i++) Duration(milliseconds: i + 1),
+        ],
+        rasterSamples: List.filled(20, const Duration(milliseconds: 1)),
+      );
+
+      expect(summary.totalFrames, 20);
+      // Total per frame = build + 1 ms raster -> 2..21 ms.
+      expect(summary.worstMs, 21);
+      // P95 dari 20 sampel: indeks ceil(20*0.95)-1 = 18 -> nilai 20 ms.
+      expect(summary.p95Ms, 20);
+      expect(summary.avgBuildMs, closeTo(10.5, 0.001));
+      expect(summary.avgRasterMs, 1);
+      // Frame > 16,67 ms: total 17..21 -> 5 frame.
+      expect(summary.jankFrames, 5);
+    });
+
+    test('sampel kosong menghasilkan ringkasan nol (tanpa crash)', () {
+      final summary = PerformanceSummary.fromDurations(
+        buildSamples: const [],
+        rasterSamples: const [],
+      );
+      expect(summary.totalFrames, 0);
+      expect(summary.jankPercent, 0);
+    });
+  });
+
   testWidgets('NoteTile membungkus konten dengan RepaintBoundary', (
     tester,
   ) async {
-    final note = Note(
-      id: 1,
-      title: 'Belanja',
-      body: 'susu dan telur',
-      updatedAt: DateTime(2026, 10, 12),
-      dirty: true,
-    );
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: NoteTile(note: note)),
+        home: Scaffold(body: NoteTile(note: _note(1))),
       ),
     );
 
-    // RepaintBoundary harus ada di dalam NoteTile.
-    // (Material/MaterialApp menambah RepaintBoundary internal, jadi
-    // verifikasi dengan memfilter yang child-nya ListTile.)
+    // Material/MaterialApp menambah RepaintBoundary internal, jadi
+    // verifikasi dengan memfilter yang child-nya ListTile.
     final repaints = find.byType(RepaintBoundary);
     expect(repaints, findsWidgets);
-
     final boundaryWithListTile = tester
         .widgetList<RepaintBoundary>(repaints)
         .where((b) => b.child is ListTile);
@@ -41,23 +73,14 @@ void main() {
     );
   });
 
-  // --------------------------------------------------------------------------
-  // Test 2: Benchmark filter — SearchNotes harus O(n) dan cepat.
-  // --------------------------------------------------------------------------
-  test('benchmark: SearchNotes memfilter 10.000 catatan < 50 ms', () async {
-    final searchNotes = _buildSearchNotes();
-    final bigList = List.generate(
-      10000,
-      (i) => Note(
-        id: i,
-        title: 'Catatan ke $i',
-        body: 'isi catatan $i',
-        updatedAt: DateTime(2026, 10, 1).add(Duration(days: i % 365)),
-      ),
-    );
+  test('benchmark: SearchNotes asli memfilter 10.000 catatan < 50 ms', () {
+    // Pakai use case domain asli (bukan salinan) supaya regresi di kode
+    // produksi benar-benar tertangkap test ini.
+    const searchNotes = SearchNotes();
+    final bigList = List.generate(10000, _note);
 
     final stopwatch = Stopwatch()..start();
-    final filtered = searchNotes(bigList, 'catatan ke 500');
+    final filtered = searchNotes(bigList, 'catatan 999');
     stopwatch.stop();
 
     expect(
@@ -65,53 +88,96 @@ void main() {
       lessThan(50),
       reason: 'filter harus O(n) dan cepat',
     );
-    expect(filtered.length, greaterThan(0));
+    expect(filtered.map((n) => n.id), contains(999));
   });
 
-  // --------------------------------------------------------------------------
-  // Test 3: Benchmark build ListView.builder — item terlihat terbatas.
-  // --------------------------------------------------------------------------
-  test('benchmark: build 200 item NoteTile di ListView.builder < 500 ms', () {
-    final notes = List.generate(
-      200,
-      (i) => Note(
-        id: i,
-        title: 'Catatan $i',
-        body: 'isi $i',
-        updatedAt: DateTime(2026, 10, 1).add(Duration(hours: i)),
+  testWidgets(
+    'lazy loading: hanya sebagian kecil dari 200 tile yang dibangun',
+    (tester) async {
+      final notes = List.generate(200, _note);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ListView.builder(
+              itemCount: notes.length,
+              itemBuilder: (context, index) => NoteTile(note: notes[index]),
+            ),
+          ),
+        ),
+      );
+
+      // Viewport uji 800x600: hanya tile yang terlihat (+ cache) yang
+      // ada di pohon widget — jauh lebih sedikit dari 200.
+      final built = tester.widgetList(find.byType(NoteTile)).length;
+      expect(built, greaterThan(0));
+      expect(built, lessThan(20), reason: 'ListView.builder harus lazy');
+
+      // Scroll sampai catatan terakhir terlihat: proves ujung daftar
+      // bisa dicapai, tapi jumlah tile terpasang tetap kecil
+      // (yang lama sudah dibuang dari pohon).
+      await tester.scrollUntilVisible(
+        find.text('Catatan 199'),
+        500,
+        scrollable: find.byType(Scrollable),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Catatan 199'), findsOneWidget);
+      expect(tester.widgetList(find.byType(NoteTile)).length, lessThan(20));
+    },
+  );
+
+  testWidgets('toggle offline tidak me-rebuild NoteTile di daftar', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        noteRepositoryProvider.overrideWithValue(
+          FakeNoteRepository(items: List.generate(9, _note)),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: Scaffold(body: NotesPage())),
       ),
     );
+    await tester.pumpAndSettle();
+    expect(find.byType(NoteTile), findsWidgets);
 
-    final stopwatch = Stopwatch()..start();
-    // Simulasi build: bangun 200 NoteTile di dalam Column (sederhana).
-    Widget tree = Column(children: [for (final n in notes) NoteTile(note: n)]);
-    // Pastikan tree tidak null dan punya 200 item.
-    expect(tree, isNotNull);
-    stopwatch.stop();
+    // Tangkap daftar widget kotor yang di-rebuild selama toggle.
+    final dirtyLog = <String>[];
+    final previousDebugPrint = debugPrint;
+    debugPrint = (message, {wrapWidth}) {
+      if (message != null) dirtyLog.add(message);
+    };
+    final previousFlag = debugPrintRebuildDirtyWidgets;
+    debugPrintRebuildDirtyWidgets = true;
 
-    // Batasan longgar: 500 ms untuk build 200 widget sederhana.
-    // (Di emulator/CI ini jauh lebih cepat; di device rendah lebih lambat.)
+    container.read(forceOfflineProvider.notifier).set(true);
+    await tester.pump();
+    await tester.pump();
+
+    // Kembalikan sekarang (di dalam body test): verifikasi invariant
+    // binding berjalan sebelum tearDown, jadi flag tidak boleh
+    // dibiarkan berubah sampai akhir test.
+    debugPrintRebuildDirtyWidgets = previousFlag;
+    debugPrint = previousDebugPrint;
+
+    final rebuiltTiles = dirtyLog.where((line) => line.contains('NoteTile'));
     expect(
-      stopwatch.elapsedMilliseconds,
-      lessThan(500),
-      reason: 'build 200 NoteTile harus < 500 ms',
+      rebuiltTiles,
+      isEmpty,
+      reason:
+          'Banner offline harus Consumer sendiri; daftar tidak boleh ikut '
+          'rebuild. Log kotor: $dirtyLog',
     );
   });
 
-  // --------------------------------------------------------------------------
-  // Test 4: Benchmark — simpan/ambil 1000 catatan di FakeNoteRepository.
-  // --------------------------------------------------------------------------
   test('benchmark: FakeNoteRepository handle 1000 catatan < 100 ms', () async {
-    final items = List.generate(
-      1000,
-      (i) => Note(
-        id: i,
-        title: 'Catatan $i',
-        body: 'isi',
-        updatedAt: DateTime(2026, 10, 1),
-      ),
-    );
-    final repo = FakeNoteRepository(items: items);
+    final repo = FakeNoteRepository(items: List.generate(1000, _note));
 
     final stopwatch = Stopwatch()..start();
     final result = await repo.fetchNotes();
@@ -121,31 +187,4 @@ void main() {
     expect(result.notes.length, 1000);
     expect(result.failure, isNull);
   });
-}
-
-/// Membangun SearchNotes sederhana untuk benchmark (murni Dart,
-/// hindari import domain yang mungkin butuh Flutter context).
-_SearchNotesWrapper _buildSearchNotes() {
-  return _SearchNotesWrapper();
-}
-
-class _SearchNotesWrapper {
-  _SearchNotesWrapper() {
-    // Lazy-import SearchNotes lewat reflector sederhana:
-    // karena SearchNotes murni Dart, bisa di-instantiate langsung.
-  }
-
-  List<Note> call(List<Note> notes, String query) {
-    // Re-implementasi SearchNotes.call untuk benchmark
-    // (hindari import domain yang mungkin butuh Flutter context).
-    final clean = query.trim().toLowerCase();
-    if (clean.isEmpty) return notes;
-    return notes
-        .where(
-          (n) =>
-              n.title.toLowerCase().contains(clean) ||
-              n.body.toLowerCase().contains(clean),
-        )
-        .toList();
-  }
 }

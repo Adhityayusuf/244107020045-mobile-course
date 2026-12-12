@@ -34,8 +34,12 @@ class DirtyBadge extends StatelessWidget {
 /// Baris daftar catatan: judul, snippet isi, waktu, dan badge dirty.
 ///
 /// Optimasi:
-/// - `RepaintBoundary` membungkus tile agar repaint terisolasi saat
-///   item lain berubah (hanya area ini yang di-repaint).
+/// - `RepaintBoundary` eksplisit membungkus tile. Catatan jujur:
+///   `ListView.builder` sebenarnya sudah menambah boundary per item
+///   secara otomatis, jadi boundary eksplisit ini terutama membuat
+///   tile aman dipakai di luar builder (mis. di halaman benchmark
+///   yang juga memakai builder, atau Column) — bukan sumber utama
+///   percepatan scroll.
 /// - `const` di semua sub-widget yang bisa const (Icon, SizedBox, dll).
 class NoteTile extends StatelessWidget {
   const NoteTile({required this.note, this.onTap, super.key});
