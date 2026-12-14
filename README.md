@@ -141,12 +141,13 @@ Selengkapnya: [`12-.../README.md`](12-week-12-testing-quality-assurance/README.m
 Menambahkan pipeline GitHub Actions (`.github/workflows/flutter-ci.yml`) yang
 memeriksa format, analisis statis, dan test otomatis saat push atau pull
 request ke `main`, lalu build APK dan AAB sebagai artefak yang dapat
-diunduh dari tab Actions. Versi aplikasi dinaikkan jadi `1.0.0+2`. Build
-APK/AAB dijalankan di runner GitHub Actions karena di mesin lokal Android
-lisensi belum disetujui. Run pertama CI menangkap 16 pesan deprecation
-`package:flutter/material.dart` di Flutter 3.50 (lokal masih 3.47.2) —
-saya migrasi ke paket resmi `material_ui` alih-alih menghapus pemeriksaan
-`--fatal-infos`. Selengkapnya:
+diunduh dari tab Actions. Versi aplikasi dinaikkan jadi `1.0.0+2`. Dua
+kegagalan run pertama CI saya perbaiki sungguhan, bukan dengan menghapus
+pemeriksaan: 16 pesan deprecation `package:flutter/material.dart` di
+Flutter 3.50 (lokal masih 3.47.2) saya migrasi ke paket resmi
+`material_ui`, lalu AGP/Gradle/Kotlin project saya naikkan ke nilai
+template Flutter 3.50 (9.3.1 / 9.5.0 / 2.4.20). Build APK + AAB kini
+bisa diverifikasi juga di lokal. Selengkapnya:
 [`13-.../README.md`](13-week-13-ci-cd-automation/README.md)
 
 ## Cara jalanin salah satu project

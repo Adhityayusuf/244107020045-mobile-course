@@ -69,17 +69,35 @@ build number jadi **`1.0.0+2`** (semantic versioning: build number naik
 untuk setiap unggahan baru; versi aplikasi tetap `1.0.0` karena tidak ada
 perubahan API yang breaking). Tag rilis nanti bisa diformat `v1.0.0`.
 
-## Kendala yang tidak bisa diuji lokal
+## Kendala build lokal (dan bagaimana akhirnya selesai)
 
-Di mesin saya (Windows) build APK/AAB **tidak bisa dijalankan lokal** karena:
-- Android SDK lisensi belum disetujui (`flutter doctor --android-licenses`
-  membutuhkan interaksi `y/n` yang tidak bisa dijalankan non-interaktif),
-- Visual Studio Build Tools instalasi tidak lengkap.
+Selama beberapa minggu saya catat build APK/AAB tidak bisa dijalankan di
+mesin lokal karena Android SDK lisensi belum disetujui dan Visual Studio
+Build Tools tidak lengkap. Ketika saya coba ulang di minggu ini, ternyata
+lisensi itu **tidak** menghalangi build Android — build justru berhenti di
+error Kotlin:
 
-Build APK dan AAB dilakukan oleh GitHub Actions di runner
-`ubuntu-latest`, tempat `subosito/flutter-action` menangani lisensi Android
-SDK secara otomatis. Bukti hasil (tab Actions + artefak yang dapat diunduh)
-akan tersedia setelah file workflow ini di-push ke GitHub.
+```text
+Execution failed for task ':shared_preferences_android:compileReleaseKotlin'.
+> Could not close incremental caches ...: class-fq-name-to-source.tab, ...
+```
+
+Penyebabnya bug lama di Windows (JetBrains KT-63983, flutter/flutter#105395):
+project saya berada di drive `E:` sedangkan Pub cache di drive `C:`, dan
+Kotlin incremental compiler gagal membuat path relatif antar-drive. KGP
+≥2.3.20 membuat error ini mematikan build. Saya perbaiki dengan
+`kotlin.incremental=false` di `android/gradle.properties` (kompilasi plugin
+jadi non-incremental; di CI pengaruhnya nol karena checkout selalu bersih).
+
+Hasilnya sekarang build APK dan AAB **berhasil penuh di lokal**:
+
+```text
+√ Built build\app\outputs\flutter-apk\app-release.apk (56.3MB)
+√ Built build\app\outputs\bundle\release\app-release.aab (55.4MB)
+```
+
+Masalah lokal yang tersisa hanya Visual Studio Build Tools — itu untuk build
+Windows desktop, tidak memengaruhi build Android.
 
 ## Pemeriksaan yang dijalankan (lokal, sudah diverifikasi)
 
@@ -91,12 +109,16 @@ flutter pub get
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze --fatal-infos
 flutter test --coverage
+flutter build apk --release
+flutter build appbundle --release
 ```
 
 Hasil:
 - Format: lulus (tidak ada perubahan yang perlu dirapikan)
 - Analyze: `No issues found!`
 - Test: `42 test lulus`, coverage `49,2%`
+- Build APK: sukses — `app-release.apk` 56,3 MB
+- Build AAB: sukses — `app-release.aab` 55,4 MB
 
 Detail test Week 12: [`12-week-12-testing-quality-assurance/README.md`](../12-week-12-testing-quality-assurance/README.md)
 
@@ -129,6 +151,48 @@ Hasilnya 16 file berubah — hanya baris import yang diganti dari
 Setelah itu saya jalankan ulang format, analyze, dan test di lokal: semuanya
 lulus (42 test hijau). `pubspec.lock` ikut di-commit supaya CI memakai
 versi dependensi yang sama dengan yang sudah saya uji.
+
+## Masalah kedua yang ditemukan CI
+
+Setelah analyze dan test lulus, run berikutnya **gagal di step
+`flutter build apk --release`**:
+
+```text
+Error: Your project's Android Gradle Plugin version (9.1.0) is lower than
+Flutter's minimum supported version of Android Gradle Plugin version 9.1.1.
+Warning: Flutter support for your project's Gradle version (9.3.1) will soon
+be dropped. Please upgrade ... to a version of at least 9.5.0 soon.
+```
+
+Error AGP memang yang menghentikan build, tetapi dari pesan di log saya
+tahu masih ada pemeriksaan versi lain yang menunggu. Saya buka sumber
+Flutter stable (`DependencyVersionChecker.kt`) dan ketemu ambang pastinya:
+
+| Dependensi | Gagal bila < | Warning bila < | Versi lama kita |
+|---|---|---|---|
+| Gradle | 9.3.1 | 9.5.0 | 9.3.1 (warning) |
+| AGP | 9.1.1 | 9.3.1 | 9.1.0 (**gagal**) |
+| Kotlin KGP | 2.4.10 | 2.4.20 | 2.4.0 (akan **gagal** di run berikutnya) |
+
+Kalau saya hanya menaikkan AGP, run berikutnya pasti jatuh di pemeriksaan
+Kotlin. Jadi saya samakan ketiganya dengan nilai template Flutter 3.50
+(`templateAndroidGradlePluginVersion`, `templateDefaultGradleVersion`,
+`templateKotlinGradlePluginVersion`):
+
+| File | Sebelum | Sesudah |
+|---|---|---|
+| `android/settings.gradle.kts` — AGP | 9.1.0 | 9.3.1 |
+| `android/settings.gradle.kts` — Kotlin | 2.4.0 | 2.4.20 |
+| `android/gradle/wrapper/gradle-wrapper.properties` | 9.3.1 | 9.5.0 |
+
+Saya sengaja **tidak** memakai flag bypass
+`--android-skip-build-dependency-validation` yang ditawarkan pesan error —
+melewati pemeriksaan sama saja dengan membuat workflow terlihat hijau
+tanpa perbaikan sebenarnya.
+
+Setelah perubahan ini, `gradlew help` lulus dan build APK + AAB berdua
+berhasil di lokal (lihat bagian kendala build di atas), jadi ketiga langkah
+build di workflow sudah teruji sebelum di-push.
 
 ## Refleksi
 
