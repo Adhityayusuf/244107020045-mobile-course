@@ -100,18 +100,54 @@ Hasil:
 
 Detail test Week 12: [`12-week-12-testing-quality-assurance/README.md`](../12-week-12-testing-quality-assurance/README.md)
 
+## Masalah pertama yang ditemukan CI
+
+Run pertama di GitHub Actions **gagal di step `flutter analyze --fatal-infos`**
+dengan 16 pesan info yang sama:
+
+```text
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used.
+      Use package:material_ui/material_ui.dart instead.
+      This feature was deprecated after v3.47.0.0.pre.
+```
+
+Penyebabnya: workflow memakai `channel: stable` (Flutter 3.50, rilis 11
+November 2026) yang secara resmi mendeprecasi `package:flutter/material.dart`,
+sedangkan Flutter di mesin lokal saya masih 3.47.2 sehingga analyze lokal
+tidak menampilkan peringatan itu. Jadi CI justru lebih ketat dari mesin
+saya — dan itu gunanya pemeriksaan dijalankan di lingkungan yang konsisten.
+
+Perbaikan yang saya lakukan (bukan menghapus pemeriksaan `--fatal-infos`):
+
+```bash
+flutter pub add material_ui          # paket resmi Flutter pengganti material.dart
+dart fix --apply --code=migrate_design_widgets
+```
+
+Hasilnya 16 file berubah — hanya baris import yang diganti dari
+`package:flutter/material.dart` ke `package:material_ui/material_ui.dart`.
+Setelah itu saya jalankan ulang format, analyze, dan test di lokal: semuanya
+lulus (42 test hijau). `pubspec.lock` ikut di-commit supaya CI memakai
+versi dependensi yang sama dengan yang sudah saya uji.
+
 ## Refleksi
 
 **Masalah apa yang ditemukan otomatis sebelum perubahan di-merge?**
-Workflow mencegah kode yang tidak diformat, analisis yang bermasalah, atau
-test yang gagal masuk ke `main`. Misalnya bila seseorang menambah widget
-tetapi lupa jalankan `flutter analyze`, job akan gagal pada PR dan perubahan
-tidak bisa di-merge sebelum diperbaiki.
+Contoh nyatanya dari run pertama workflow ini: analyze di CI menangkap 16
+pesan deprecation `package:flutter/material.dart` yang tidak muncul di
+Flutter versi lokal saya (3.47.2) karena deprecation itu baru berlaku di
+Flutter 3.50. Selain itu, workflow mencegah kode yang tidak diformat, test
+yang gagal, atau build yang rusak masuk ke `main` — misalnya bila seseorang
+menambah widget tetapi lupa jalankan `flutter analyze`, job akan gagal pada
+PR dan perubahan tidak bisa di-merge sebelum diperbaiki.
 
 **Informasi apa yang dibutuhkan untuk menyelidiki build yang gagal?**
 Log setiap step di tab Actions (GitHub): mana step yang gagal, pesan error
 dari `flutter analyze` atau `flutter test`, serta artefak build bila gagal
-pada tahap `flutter build apk` / `appbundle`.
+pada tahap `flutter build apk` / `appbundle`. Saat menyelidiki kegagalan
+pertama tadi, saya juga perlu tahu versi Flutter yang dipakai CI (channel
+stable = 3.50) untuk membandingkannya dengan versi lokal (3.47.2) —
+perbedaan versi toolchain itulah sumber 16 pesan deprecation-nya.
 
 **Bagian mana yang masih perlu persetujuan atau pemeriksaan manual sebelum rilis?**
 - Signing APK/AAB (keystore produksi tidak boleh disimpan di repo;

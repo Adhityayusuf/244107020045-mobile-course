@@ -143,7 +143,10 @@ memeriksa format, analisis statis, dan test otomatis saat push atau pull
 request ke `main`, lalu build APK dan AAB sebagai artefak yang dapat
 diunduh dari tab Actions. Versi aplikasi dinaikkan jadi `1.0.0+2`. Build
 APK/AAB dijalankan di runner GitHub Actions karena di mesin lokal Android
-lisensi belum disetujui. Selengkapnya:
+lisensi belum disetujui. Run pertama CI menangkap 16 pesan deprecation
+`package:flutter/material.dart` di Flutter 3.50 (lokal masih 3.47.2) —
+saya migrasi ke paket resmi `material_ui` alih-alih menghapus pemeriksaan
+`--fatal-infos`. Selengkapnya:
 [`13-.../README.md`](13-week-13-ci-cd-automation/README.md)
 
 ## Cara jalanin salah satu project

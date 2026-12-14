@@ -43,6 +43,7 @@ dependencies:
   sqflite_common_ffi_web: ^1.2.0
   riverpod: ^3.4.3
   flutter_secure_storage: ^11.2.0
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:
