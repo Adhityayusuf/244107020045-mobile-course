@@ -69,13 +69,7 @@ class _RebuildDemoPageState extends State<RebuildDemoPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.isolate ? 'Sesudah Optimasi' : 'Sebelum Optimasi'),
-        backgroundColor: widget.isolate
-            ? Colors.green.shade700
-            : Colors.red.shade700,
-        foregroundColor: Colors.white,
-      ),
+      appBar: AppBar(title: const Text('Daftar Catatan')),
       body: Column(
         children: [
           widget.isolate
