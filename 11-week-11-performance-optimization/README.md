@@ -60,10 +60,13 @@ saat banner offline berubah). Setelah banner dipisah jadi
 Consumer sendiri, test itu **hijau** — nol `NoteTile` yang
 dibangun ulang.
 
-**Sebelum optimasi.**
-![Benchmark sebelum](screenshots/before-profile.png)
+**Sebelum optimasi — ❌ 9 tile ikut rebuild saat toggle offline.**
+![Sebelum: 9 tile rebuild](screenshots/before-rebuild.png)
 
-**Sesudah optimasi.**
+**Sesudah optimasi — ✅ 0 tile rebuild (Consumer scoped).**
+![Sesudah: 0 tile rebuild](screenshots/after-rebuild.png)
+
+**Benchmark FrameTiming sesudah optimasi.**
 ![Benchmark sesudah](screenshots/after-profile.png)
 
 ## Bukti uji

@@ -12,6 +12,7 @@ import 'features/ai/presentation/pages/ai_chat_page.dart';
 import 'features/ai/presentation/providers/ai_providers.dart';
 import 'features/notes/domain/entities/note.dart';
 import 'features/performance/presentation/pages/performance_benchmark_page.dart';
+import 'features/performance/presentation/pages/rebuild_demo_page.dart';
 import 'features/notes/presentation/pages/note_detail_page.dart';
 import 'features/notes/presentation/pages/notes_page.dart';
 import 'features/notes/presentation/providers/notes_providers.dart';
@@ -124,6 +125,10 @@ _Demo _demoFor(String? demo) {
           forceOfflineProvider.overrideWith(_ForceOfflineTrueNotifier.new),
         ],
       );
+    case 'rebuild-before':
+      return const _Demo(route: '/rebuild-before');
+    case 'rebuild-after':
+      return const _Demo(route: '/rebuild-after');
     case 'performance':
       return const _Demo(route: '/performance');
     case 'settings':
@@ -268,6 +273,14 @@ class _Root extends ConsumerWidget {
           GoRoute(
             path: '/ai-chat',
             builder: (context, state) => const AiChatPage(),
+          ),
+          GoRoute(
+            path: '/rebuild-before',
+            builder: (context, state) => const RebuildDemoPage(isolate: false),
+          ),
+          GoRoute(
+            path: '/rebuild-after',
+            builder: (context, state) => const RebuildDemoPage(isolate: true),
           ),
           GoRoute(
             path: '/performance',
