@@ -112,5 +112,10 @@ app.*.map.json
 # Week 11: yang di-push hanya README.md, lib/, test/, docs/, screenshots/*.png
 # (project week11_perf/ tetap ada lokal agar analyze/test/build jalan)
 11-week-11-performance-optimization/week11_perf/
+
+# Week 12 — project runnable di-ignore, hanya lib/test/screenshots/README yang masuk
+12-week-12-testing-quality-assurance/week12_testing/
+12-week-12-testing-quality-assurance/screenshots/take_screenshots.py
+12-week-12-testing-quality-assurance/**/*_output.txt
 11-week-11-performance-optimization/screenshots/*.py
 11-week-11-performance-optimization/*_output.txt

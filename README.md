@@ -5,7 +5,7 @@ Mobile — Jurusan Teknologi Informasi, Politeknik Negeri Malang. Semua
 dikerjakan pakai Flutter SDK dan bahasa Dart. Tiap folder minggu isinya
 lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_11-blue)](portfolio-summary.md)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_12-blue)](portfolio-summary.md)
 
 ## Profil
 
@@ -29,7 +29,7 @@ lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 | 09 | AI-assisted Development / Vibe Coding | Selesai | [`09-...`](09-week-9-ai-assisted-development) |
 | 10 | AI Feature Integration | Selesai | [`10-...`](10-week-10-ai-feature-integration) |
 | 11 | Performance Optimization | Selesai | [`11-...`](11-week-11-performance-optimization) |
-| 12 | Testing & Quality Assurance | Belum mulai | [`12-...`](12-week-12-testing-quality-assurance) |
+| 12 | Testing & Quality Assurance | Selesai | [`12-...`](12-week-12-testing-quality-assurance) |
 | 13 | CI/CD & Automation | Belum mulai | [`13-...`](13-week-13-ci-cd-automation) |
 | 14 | Deployment & Monitoring | Belum mulai | [`14-...`](14-week-14-deployment-monitoring) |
 | 15 | Secure Mobile Development | Belum mulai | [`15-...`](15-week-15-secure-mobile-development) |
@@ -125,6 +125,16 @@ hijau. Ditambah `select` Riverpod, `RepaintBoundary`, dispose controller
 dialog, dan harness FrameTiming before/after (angka frame tidak berubah
 signifikan, yang dibuang adalah rebuild-nya). 39 test lulus, analyze bersih.
 Selengkapnya: [`11-.../README.md`](11-week-11-performance-optimization/README.md)
+
+### Minggu 12 — Testing & Quality Assurance
+
+Lanjut dari Week 11 (`week11_perf` → `week12_testing`): menambahkan tiga
+skenario alur utama (tambah catatan, cari catatan, buka detail) yang diuji
+lewat `_StoringFakeRepo` di memori. Integration test penuh ditulis di
+`integration_test/app_test.dart` tapi belum bisa dijalankan karena VS Build
+Tools tidak terinstal dan web belum didukung runner Flutter 3.47 — kendala
+yang sama sejak Week 1. 42 test lulus, coverage 49,2%, analyze bersih.
+Selengkapnya: [`12-.../README.md`](12-week-12-testing-quality-assurance/README.md)
 
 ## Cara jalanin salah satu project
 
