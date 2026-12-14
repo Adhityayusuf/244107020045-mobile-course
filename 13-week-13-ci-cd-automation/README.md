@@ -39,16 +39,16 @@ menjalankannya langsung dari hasil checkout. Artefak build seperti
 
 | Langkah | Perintah | Tujuan |
 |---|---|---|
-| Checkout | `actions/checkout@v4` | Ambil source code |
+| Checkout | `actions/checkout@v7` | Ambil source code |
 | Setup Flutter | `subosito/flutter-action@v2` (channel stable) | Pasang Flutter SDK |
-| Setup Java | `actions/setup-java@v4` (Temurin 17) | JDK untuk build APK/AAB |
+| Setup Java | `actions/setup-java@v6` (Temurin 17) | JDK untuk build APK/AAB |
 | Pub get | `flutter pub get` | Unduh dependensi |
 | Format | `dart format --output=none --set-exit-if-changed lib test` | Kode harus rapi |
 | Analisis | `flutter analyze --fatal-infos` | Analisis statis; info fatal gagalkan job |
 | Test | `flutter test --coverage` | Unit + widget test, hasilkan coverage |
 | Build APK | `flutter build apk --release` | Artefak untuk instalasi / uji internal |
 | Build AAB | `flutter build appbundle --release` | Artefak distribusi Google Play |
-| Upload artefak | `actions/upload-artifact@v4` | Simpan APK + AAB, unduh dari tab Actions |
+| Upload artefak | `actions/upload-artifact@v7` | Simpan APK + AAB, unduh dari tab Actions |
 
 Artefak yang disimpan (`android-builds`, retention 7 hari):
 - `build/app/outputs/flutter-apk/app-release.apk`
@@ -56,7 +56,11 @@ Artefak yang disimpan (`android-builds`, retention 7 hari):
 
 **Izin minimum:** `permissions: contents: read` (job hanya
 membaca kode, tidak perlu izin tulis). Concurrency group mencegah run
-berturut-turut menumpuk pada branch yang sama.
+berturut-turut menumpuk pada branch yang sama — kalau ada push baru saat
+run sebelumnya masih berjalan, run lama otomatis dibatalkan (pesan
+"Canceling since a higher priority waiting request exists" itu tanda
+fitur ini bekerja, bukan kegagalan kode). Cukup tunggu run terakhir
+selesai untuk melihat hasilnya.
 
 ## Versi aplikasi
 

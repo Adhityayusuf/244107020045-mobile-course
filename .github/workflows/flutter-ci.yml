@@ -21,14 +21,14 @@ jobs:
     # subosito/flutter-action juga setujuin lisensi Android SDK otomatis.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
 
       # Build APK/AAB butuh JDK — samakan versinya di setiap run.
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -57,7 +57,7 @@ jobs:
         working-directory: 12-week-12-testing-quality-assurance/week12_testing
 
       # 6. Simpan artefak agar bisa diunduh dari tab Actions.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android-builds
           path: |
