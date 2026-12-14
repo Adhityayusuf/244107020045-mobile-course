@@ -12,6 +12,8 @@ atau pull request.
 ```text
 13-week-13-ci-cd-automation/
 ├── README.md
+└── screenshots/
+    └── ci-run-5-sukses.png
 ```
 
 Workflow CI berada di root repo:
@@ -193,6 +195,20 @@ tanpa perbaikan sebenarnya.
 Setelah perubahan ini, `gradlew help` lulus dan build APK + AAB berdua
 berhasil di lokal (lihat bagian kendala build di atas), jadi ketiga langkah
 build di workflow sudah teruji sebelum di-push.
+
+## Bukti hasil: run #5 sukses
+
+Setelah commit `f4b4395` di-push ke `main`, workflow berjalan penuh tanpa
+ada step yang gagal:
+
+- Status: **Success**, total durasi **5m 25s**, dipicu oleh push
+- Semua step lulus berurutan: checkout → setup Flutter → setup Java →
+  pub get → format → analyze → test (42 test) → build APK → build AAB →
+  upload artefak
+- Artefak **`android-builds` (81,3 MB)** tersedia untuk diunduh dari
+  halaman run, berisi `app-release.apk` dan `app-release.aab`
+
+![Run #5 workflow Flutter CI di GitHub Actions: status Success, durasi 5m 25s, job test-and-build lulus, artefak android-builds 81,3 MB](screenshots/ci-run-5-sukses.png)
 
 ## Refleksi
 

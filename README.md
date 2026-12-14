@@ -147,7 +147,8 @@ pemeriksaan: 16 pesan deprecation `package:flutter/material.dart` di
 Flutter 3.50 (lokal masih 3.47.2) saya migrasi ke paket resmi
 `material_ui`, lalu AGP/Gradle/Kotlin project saya naikkan ke nilai
 template Flutter 3.50 (9.3.1 / 9.5.0 / 2.4.20). Build APK + AAB kini
-bisa diverifikasi juga di lokal. Selengkapnya:
+bisa diverifikasi juga di lokal, dan run #5 di GitHub Actions sukses
+menghasilkan artefak `android-builds` (81,3 MB). Selengkapnya:
 [`13-.../README.md`](13-week-13-ci-cd-automation/README.md)
 
 ## Cara jalanin salah satu project
