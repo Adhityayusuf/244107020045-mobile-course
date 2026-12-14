@@ -1,0 +1,67 @@
+name: Flutter CI
+
+# Pemeriksaan otomatis saat perubahan diajukan atau di-push ke branch utama.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    # Runner GitHub Actions (ubuntu-latest) sudah punya Android SDK;
+    # subosito/flutter-action juga setujuin lisensi Android SDK otomatis.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      # Build APK/AAB butuh JDK — samakan versinya di setiap run.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - run: flutter pub get
+        working-directory: 12-week-12-testing-quality-assurance/week12_testing
+
+      # 1. Format — kode harus rapi sebelum dianalisis.
+      - run: dart format --output=none --set-exit-if-changed lib test
+        working-directory: 12-week-12-testing-quality-assurance/week12_testing
+
+      # 2. Analisis statis — error/info fatal membuat job gagal.
+      - run: flutter analyze --fatal-infos
+        working-directory: 12-week-12-testing-quality-assurance/week12_testing
+
+      # 3. Test unit + widget (dengan coverage).
+      - run: flutter test --coverage
+        working-directory: 12-week-12-testing-quality-assurance/week12_testing
+
+      # 4. Build APK (instalasi / uji internal).
+      - run: flutter build apk --release
+        working-directory: 12-week-12-testing-quality-assurance/week12_testing
+
+      # 5. Build AAB (distribusi Google Play).
+      - run: flutter build appbundle --release
+        working-directory: 12-week-12-testing-quality-assurance/week12_testing
+
+      # 6. Simpan artefak agar bisa diunduh dari tab Actions.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-builds
+          path: |
+            12-week-12-testing-quality-assurance/week12_testing/build/app/outputs/flutter-apk/app-release.apk
+            12-week-12-testing-quality-assurance/week12_testing/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7

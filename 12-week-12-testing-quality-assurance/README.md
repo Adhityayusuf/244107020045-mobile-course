@@ -32,7 +32,8 @@ hasilnya.
 └── README.md
 ```
 
-> Yang bisa dijalankan ada di `week12_testing/` (di-ignore Git).
+> Yang bisa dijalankan ada di `week12_testing/`. Folder ini baru ikut
+> ter-track di Git sejak Week 13 agar workflow CI bisa menjalankannya.
 
 ## Skenario pengujian
 

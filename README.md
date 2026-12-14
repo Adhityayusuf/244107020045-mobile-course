@@ -5,7 +5,7 @@ Mobile — Jurusan Teknologi Informasi, Politeknik Negeri Malang. Semua
 dikerjakan pakai Flutter SDK dan bahasa Dart. Tiap folder minggu isinya
 lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_12-blue)](portfolio-summary.md)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_13-blue)](portfolio-summary.md)
 
 ## Profil
 
@@ -30,7 +30,7 @@ lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 | 10 | AI Feature Integration | Selesai | [`10-...`](10-week-10-ai-feature-integration) |
 | 11 | Performance Optimization | Selesai | [`11-...`](11-week-11-performance-optimization) |
 | 12 | Testing & Quality Assurance | Selesai | [`12-...`](12-week-12-testing-quality-assurance) |
-| 13 | CI/CD & Automation | Belum mulai | [`13-...`](13-week-13-ci-cd-automation) |
+| 13 | CI/CD & Automation | Selesai | [`13-...`](13-week-13-ci-cd-automation) |
 | 14 | Deployment & Monitoring | Belum mulai | [`14-...`](14-week-14-deployment-monitoring) |
 | 15 | Secure Mobile Development | Belum mulai | [`15-...`](15-week-15-secure-mobile-development) |
 | 16 | Final Project Expo | Belum mulai | [`16-...`](16-week-16-final-project-expo) |
@@ -135,6 +135,16 @@ lewat `_StoringFakeRepo` di memori. Integration test penuh ditulis di
 Tools tidak terinstal dan web belum didukung runner Flutter 3.47 — kendala
 yang sama sejak Week 1. 42 test lulus, coverage 49,2%, analyze bersih.
 Selengkapnya: [`12-.../README.md`](12-week-12-testing-quality-assurance/README.md)
+
+### Minggu 13 — CI/CD & Automation
+
+Menambahkan pipeline GitHub Actions (`.github/workflows/flutter-ci.yml`) yang
+memeriksa format, analisis statis, dan test otomatis saat push atau pull
+request ke `main`, lalu build APK dan AAB sebagai artefak yang dapat
+diunduh dari tab Actions. Versi aplikasi dinaikkan jadi `1.0.0+2`. Build
+APK/AAB dijalankan di runner GitHub Actions karena di mesin lokal Android
+lisensi belum disetujui. Selengkapnya:
+[`13-.../README.md`](13-week-13-ci-cd-automation/README.md)
 
 ## Cara jalanin salah satu project
 
