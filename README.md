@@ -5,7 +5,7 @@ Mobile — Jurusan Teknologi Informasi, Politeknik Negeri Malang. Semua
 dikerjakan pakai Flutter SDK dan bahasa Dart. Tiap folder minggu isinya
 lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_13-blue)](portfolio-summary.md)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_14-blue)](portfolio-summary.md)
 
 ## Profil
 
@@ -31,7 +31,7 @@ lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 | 11 | Performance Optimization | Selesai | [`11-...`](11-week-11-performance-optimization) |
 | 12 | Testing & Quality Assurance | Selesai | [`12-...`](12-week-12-testing-quality-assurance) |
 | 13 | CI/CD & Automation | Selesai | [`13-...`](13-week-13-ci-cd-automation) |
-| 14 | Deployment & Monitoring | Belum mulai | [`14-...`](14-week-14-deployment-monitoring) |
+| 14 | Deployment & Monitoring | Selesai | [`14-...`](14-week-14-deployment-monitoring) |
 | 15 | Secure Mobile Development | Belum mulai | [`15-...`](15-week-15-secure-mobile-development) |
 | 16 | Final Project Expo | Belum mulai | [`16-...`](16-week-16-final-project-expo) |
 
@@ -150,6 +150,18 @@ template Flutter 3.50 (9.3.1 / 9.5.0 / 2.4.20). Build APK + AAB kini
 bisa diverifikasi juga di lokal, dan run #5 di GitHub Actions sukses
 menghasilkan artefak `android-builds` (81,3 MB). Selengkapnya:
 [`13-.../README.md`](13-week-13-ci-cd-automation/README.md)
+
+### Minggu 14 — Deployment & Monitoring
+
+Kandidat rilis beta `1.0.0+3` (commit `af3ecd9`) dengan AAB 57,4 MB dan
+APK 57,5 MB; pemeriksaan lulus semua. Saya pasang lapisan monitoring
+(`Monitoring.init()` + Crashlytics/Analytics + event `beta_feedback_sent`)
+dan tombol umpan balik + versi rilis di Pengaturan. Play Console, proyek
+Firebase, dan perangkat uji tidak tersedia, jadi unggahan ke track
+pengujian tidak saya lakukan dan keterbatasannya saya dokumentasikan
+jujur di `docs/release-report.md` — termasuk keputusan menahan
+distribusi karena telemetri belum terhubung. Selengkapnya:
+[`14-.../README.md`](14-week-14-deployment-monitoring/README.md)
 
 ## Cara jalanin salah satu project
 
