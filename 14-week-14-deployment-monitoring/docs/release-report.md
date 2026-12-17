@@ -14,7 +14,7 @@
 | Branch | `main` |
 | Artefak AAB | `build/app/outputs/bundle/release/app-release.aab` (57,4 MB) |
 | Artefak APK | `build/app/outputs/flutter-apk/app-release.apk` (57,5 MB) |
-| Pipeline CI | `.github/workflows/flutter-ci.yml` (run #5 sukses, 5m 25s, artefak `android-builds` 81,3 MB) |
+| Pipeline CI | `.github/workflows/flutter-ci.yml` (run #5 sukses sebelum dependensi Firebase; run #7 pada `5fefb2a` gagal karena bug lint AGP 9.3 + JDK 17, lalu diperbaiki ke Temurin 21) |
 
 Naikkan build number untuk setiap unggahan baru. Kandidat ini dikaitkan
 dengan commit `af3ecd9` di branch `main`; AAB dan APK di atas dibangun dari
@@ -123,6 +123,7 @@ disamarkan. Formatnya sudah saya siapkan di bagian 6.
 | `firebase_core`/`firebase_crashlytics` tidak memaksa plugin google-services di level library | Build tetap bisa jalan tanpa `google-services.json` | Paket dipertahankan; build APK+AAB terbukti hijau dengan paket terpasang |
 | Tidak ada perangkat/AVD untuk uji instalasi | Bukti instalasi tidak bisa direkam minggu ini | Didokumentasikan sebagai keterbatasan; APK sideload disiapkan sebagai jalur distribusi privat |
 | Log PowerShell penuh warning Java native-access | Sulit dibaca di bukti layar | Noise dibersihkan saat menyusun bukti; isi perintah dan hasil tidak diubah |
+| Run #7 CI gagal di `:firebase_core:lintVitalAnalyzeRelease` pada JDK 17 | Build APK/AAB CI merah walau kode lulus | Workflow memakai Temurin 21; terbukti lokal build APK + AAB lulus |
 
 **Keputusan rilis: TAHAN perluasan distribusi.** Kandidat `1.0.0+3`
 dinyatakan *siap secara teknis* (pemeriksaan lulus, AAB/APK jadi, kode

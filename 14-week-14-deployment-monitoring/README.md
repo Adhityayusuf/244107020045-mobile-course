@@ -121,6 +121,24 @@ build ulang → kirim satu error uji dan pastikan muncul di dashboard
 Crashlytics dengan versi yang benar → unggah AAB ke Internal testing
 → rekam bukti instalasi per perangkat memakai template di laporan.
 
+## Masalah yang ditemukan CI
+
+Run #7 (commit `5fefb2a`) gagal di langkah `flutter build apk --release`.
+Format, analyze, dan 42 test lulus; yang gagal task
+`:firebase_core:lintVitalAnalyzeRelease` dengan pesan
+`Unexpected failure during lint analysis` dan
+`NoSuchMethodError: 'java.lang.Object java.util.List.removeLast()'` di
+`JavaDocParser`. Itu bug lint AGP 9.3 saat memakai JDK 17 (issue Google
+#522845800, baru diperbaiki di AGP 9.4.0-alpha07 dan belum di-backport ke
+9.3.x), bukan error kode aplikasi.
+
+Saya reproduksi di lokal dengan Flutter 3.50.3 + Temurin 17.0.21.1:
+task yang sama gagal dengan stack trace yang sama. Dengan Temurin
+21.0.13.1, `flutter build apk --release` (56,4 MB) dan
+`flutter build appbundle --release` (57,1 MB) lulus. Perbaikannya:
+`java-version` di workflow dinaikkan dari `17` ke `21`; tidak ada
+pemeriksaan yang dihapus atau di-bypass.
+
 ## Laporan rilis
 
 Bukti distribusi, hasil uji, temuan, dampak, keputusan, langkah

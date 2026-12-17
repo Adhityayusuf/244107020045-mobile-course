@@ -28,10 +28,12 @@ jobs:
           channel: stable
 
       # Build APK/AAB butuh JDK — samakan versinya di setiap run.
+      # JDK 17 memicu bug lint AGP 9.3 (NoSuchMethodError List.removeLast di
+      # JavaDocParser, issue Google #522845800); JDK 21 lolos.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - run: flutter pub get
         working-directory: 12-week-12-testing-quality-assurance/week12_testing

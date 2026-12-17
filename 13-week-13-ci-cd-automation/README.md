@@ -43,7 +43,7 @@ menjalankannya langsung dari hasil checkout. Artefak build seperti
 |---|---|---|
 | Checkout | `actions/checkout@v7` | Ambil source code |
 | Setup Flutter | `subosito/flutter-action@v2` (channel stable) | Pasang Flutter SDK |
-| Setup Java | `actions/setup-java@v6` (Temurin 17) | JDK untuk build APK/AAB |
+| Setup Java | `actions/setup-java@v6` (Temurin 21; awalnya 17, dinaikkan di minggu 14 karena bug lint AGP 9.3) | JDK untuk build APK/AAB |
 | Pub get | `flutter pub get` | Unduh dependensi |
 | Format | `dart format --output=none --set-exit-if-changed lib test` | Kode harus rapi |
 | Analisis | `flutter analyze --fatal-infos` | Analisis statis; info fatal gagalkan job |
