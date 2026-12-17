@@ -150,6 +150,20 @@ _Demo _demoFor(String? demo) {
           ),
         ],
       );
+    case 'settings-secure':
+      // Demo dokumentasi: key dummy sudah tersimpan, UI hanya menampilkan
+      // status tersamarkan tanpa pernah memuat nilai key ke layar.
+      return _Demo(
+        route: '/settings',
+        overrides: [
+          prefsRepositoryProvider.overrideWithValue(
+            FakePrefsRepository(lastOpened: '2026-12-17T08:00:00.000'),
+          ),
+          apiKeyStoreProvider.overrideWithValue(
+            InMemoryApiKeyStore('AIzaDummyWeek15Key000'),
+          ),
+        ],
+      );
     case 'note-detail':
       return _Demo(
         route: '/note/1',

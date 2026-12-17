@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../../../data/providers.dart';
 import '../providers/ai_providers.dart';
 import '../widgets/ai_message_bubble.dart';
 
@@ -17,31 +17,13 @@ class AiChatPage extends ConsumerStatefulWidget {
 
 class _AiChatPageState extends ConsumerState<AiChatPage> {
   final _controller = TextEditingController();
-  bool _apiKeyConfigured = false;
 
   bool get _isDemoMode => kIsWeb && Uri.base.queryParameters['demo'] != null;
-
-  @override
-  void initState() {
-    super.initState();
-    if (!_isDemoMode) {
-      _cekApiKey();
-    } else {
-      _apiKeyConfigured = true;
-    }
-  }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  Future<void> _cekApiKey() async {
-    final storage = const FlutterSecureStorage();
-    final key = await storage.read(key: 'ai_api_key');
-    if (!mounted) return;
-    setState(() => _apiKeyConfigured = (key != null && key.isNotEmpty));
   }
 
   Future<void> _kirim() async {
@@ -53,6 +35,10 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
   @override
   Widget build(BuildContext context) {
     final asyncState = ref.watch(aiChatProvider);
+    // Status key dibaca lewat store terpusat; halaman ini tidak pernah
+    // memegang nilai API key.
+    final keyConfigured =
+        _isDemoMode || (ref.watch(apiKeyConfiguredProvider).value ?? false);
 
     return Scaffold(
       appBar: AppBar(
@@ -68,7 +54,7 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
       body: Column(
         children: [
           // Peringatan bila API key belum diatur (diabaikan saat demo).
-          if (!_apiKeyConfigured && !_isDemoMode)
+          if (!keyConfigured)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -80,7 +66,7 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'API key AI belum diatur — buka Pengaturan untuk mengisi.',
+                      'API key AI belum diatur - buka Pengaturan untuk mengisi.',
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onErrorContainer,
                         fontSize: 12,
@@ -123,10 +109,10 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
                 Expanded(
                   child: TextField(
                     controller: _controller,
-                    enabled: _apiKeyConfigured || _isDemoMode,
+                    enabled: keyConfigured,
                     decoration: InputDecoration(
-                      hintText: _apiKeyConfigured || _isDemoMode
-                          ? 'Ketik pertanyaan…'
+                      hintText: keyConfigured
+                          ? 'Ketik pertanyaan...'
                           : 'Isi API key di Pengaturan dulu',
                       border: const OutlineInputBorder(),
                       isDense: true,
@@ -136,9 +122,7 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
-                  onPressed:
-                      (_apiKeyConfigured || _isDemoMode) &&
-                          !asyncState.isLoading
+                  onPressed: keyConfigured && !asyncState.isLoading
                       ? _kirim
                       : null,
                   child: const Text('Kirim'),

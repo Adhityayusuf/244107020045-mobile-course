@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 
 import '../core/failures.dart';
+import '../core/security/api_key_store.dart';
 import '../features/ai/domain/repositories/ai_repository.dart';
 import '../features/notes/domain/entities/note.dart';
 import '../features/notes/domain/repositories/note_repository.dart';
@@ -172,6 +173,32 @@ class FakePrefsRepository extends PrefsRepository {
 
   @override
   Future<String?> getLastOpened() async => lastOpened;
+}
+
+// ---------------------------------------------------------------------------
+// In-memory ApiKeyStore untuk demo dan test (tanpa plugin platform)
+// ---------------------------------------------------------------------------
+class InMemoryApiKeyStore implements ApiKeyStore {
+  InMemoryApiKeyStore([String? initial]) : _value = _normalize(initial);
+
+  String? _value;
+
+  static String? _normalize(String? value) {
+    final clean = value?.trim();
+    return (clean == null || clean.isEmpty) ? null : clean;
+  }
+
+  @override
+  Future<String?> read() async => _value;
+
+  @override
+  Future<bool> hasKey() async => _value != null;
+
+  @override
+  Future<void> save(String value) async => _value = _normalize(value);
+
+  @override
+  Future<void> clear() async => _value = null;
 }
 
 // ---------------------------------------------------------------------------

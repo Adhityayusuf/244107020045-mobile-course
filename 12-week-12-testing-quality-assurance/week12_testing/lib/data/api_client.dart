@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Base URL dapat ditimpa saat build/run untuk menguji skenario error:
 /// flutter run --dart-define=API_BASE_URL=https://localhost:9/
@@ -8,7 +9,11 @@ const apiBaseUrl = String.fromEnvironment(
 );
 
 /// Seluruh konfigurasi jaringan Dio terpusat di satu tempat.
-Dio createDio({String baseUrl = apiBaseUrl}) {
+///
+/// Log hanya aktif saat debug (default mengikuti [kDebugMode]) dan tidak
+/// pernah mencetak header, body, maupun detail error. Build release tidak
+/// memasang interceptor log sama sekali.
+Dio createDio({String baseUrl = apiBaseUrl, bool? enableLogging}) {
   final dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,
@@ -17,6 +22,17 @@ Dio createDio({String baseUrl = apiBaseUrl}) {
       headers: {'Accept': 'application/json'},
     ),
   );
-  dio.interceptors.add(LogInterceptor(requestBody: false, responseBody: false));
+  final logEnabled = enableLogging ?? kDebugMode;
+  if (logEnabled) {
+    dio.interceptors.add(
+      LogInterceptor(
+        requestHeader: false,
+        requestBody: false,
+        responseHeader: false,
+        responseBody: false,
+        error: false,
+      ),
+    );
+  }
   return dio;
 }

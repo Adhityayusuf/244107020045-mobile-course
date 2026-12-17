@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/security/api_key_store.dart';
 import 'api_client.dart';
 import 'local/db.dart';
 import 'models/post.dart';
@@ -21,6 +22,17 @@ final postRepositoryProvider = Provider<PostRepository>(
 
 final prefsRepositoryProvider = Provider<PrefsRepository>(
   (ref) => PrefsRepository(),
+);
+
+// ---------------------------------------------------------------------------
+// API key AI: satu pintu ke secure storage (Android Keystore / iOS Keychain).
+// ---------------------------------------------------------------------------
+final apiKeyStoreProvider = Provider<ApiKeyStore>((ref) => SecureApiKeyStore());
+
+/// Status ada/tidaknya API key tersimpan. Nilai key sendiri tidak pernah
+/// diekspos ke widget; UI hanya perlu tahu sudah diatur atau belum.
+final apiKeyConfiguredProvider = FutureProvider<bool>(
+  (ref) => ref.watch(apiKeyStoreProvider).hasKey(),
 );
 
 // Penyimpanan cache posts: native memakai SQLite, sisanya in-memory.

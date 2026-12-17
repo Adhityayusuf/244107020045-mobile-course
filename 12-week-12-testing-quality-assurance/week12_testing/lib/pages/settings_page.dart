@@ -1,13 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/monitoring.dart';
 import '../data/providers.dart';
 
 final _prefsRepositoryProvider = prefsRepositoryProvider;
-final _secureStorage = FlutterSecureStorage();
 
 /// Versi aplikasi dari pubspec (nama + versi + build number).
 /// Gagal diambil hanya jika platform tidak mendukung (aman di test).
@@ -25,21 +23,75 @@ final lastOpenedProvider = FutureProvider<String?>((ref) {
   return ref.watch(_prefsRepositoryProvider).getLastOpened();
 });
 
-/// API key AI yang disimpan di secure storage (tidak di kode sumber).
-final aiApiKeyProvider = FutureProvider<String?>((ref) async {
-  return await _secureStorage.read(key: 'ai_api_key');
-});
-
-class SettingsPage extends ConsumerWidget {
+class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage> {
+  final _apiKeyCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _apiKeyCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _simpanApiKey() async {
+    final clean = _apiKeyCtrl.text.trim();
+    if (clean.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('API key kosong, tidak disimpan.')),
+      );
+      return;
+    }
+    try {
+      await ref.read(apiKeyStoreProvider).save(clean);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('API key gagal disimpan ke secure storage.'),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    // Kolom langsung dikosongkan: key tidak ditampilkan ulang di layar.
+    _apiKeyCtrl.clear();
+    ref.invalidate(apiKeyConfiguredProvider);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('API key disimpan ke secure storage.')),
+    );
+  }
+
+  Future<void> _hapusApiKey() async {
+    try {
+      await ref.read(apiKeyStoreProvider).clear();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('API key gagal dihapus dari secure storage.'),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    ref.invalidate(apiKeyConfiguredProvider);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('API key dihapus dari secure storage.')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final dark = ref.watch(darkModeProvider);
     final lastOpened = ref.watch(lastOpenedProvider).value;
-    final apiKeyAsync = ref.watch(aiApiKeyProvider);
+    final keyConfigured = ref.watch(apiKeyConfiguredProvider).value ?? false;
     final version = ref.watch(appVersionProvider).value;
-    final apiKeyCtrl = TextEditingController(text: apiKeyAsync.value ?? '');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan')),
@@ -98,28 +150,55 @@ class SettingsPage extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.key),
             title: const Text('API Key AI (Gemini)'),
-            subtitle: const Text(
-              'Disimpan aman via flutter_secure_storage, tidak ada di kode sumber.',
+            subtitle: Text(
+              keyConfigured
+                  ? 'API key tersimpan (disamarkan) di secure storage.'
+                  : 'Belum ada API key tersimpan di secure storage.',
             ),
           ),
-          TextField(
-            controller: apiKeyCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Masukkan API Key Gemini',
-              hintText: 'AIzaSy...',
-              border: OutlineInputBorder(),
-              helperText:
-                  'Kunci hanya tersimpan di secure storage perangkat ini.',
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TextField(
+              key: const Key('api-key-field'),
+              controller: _apiKeyCtrl,
+              obscureText: true,
+              enableSuggestions: false,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                labelText: 'Masukkan API Key Gemini',
+                hintText: 'Tempel API key di sini',
+                border: OutlineInputBorder(),
+                helperText:
+                    'Disimpan di secure storage dan tidak ditampilkan ulang.',
+              ),
+              onSubmitted: (_) => _simpanApiKey(),
             ),
-            onSubmitted: (val) async {
-              await _secureStorage.write(key: 'ai_api_key', value: val.trim());
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('API Key disimpan.')),
-                );
-              }
-            },
           ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const Key('save-api-key'),
+                    onPressed: _simpanApiKey,
+                    icon: const Icon(Icons.save_outlined),
+                    label: const Text('Simpan API key'),
+                  ),
+                ),
+                if (keyConfigured) ...[
+                  const SizedBox(width: 8),
+                  OutlinedButton(
+                    key: const Key('clear-api-key'),
+                    onPressed: _hapusApiKey,
+                    child: const Text('Hapus'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
         ],
       ),
     );

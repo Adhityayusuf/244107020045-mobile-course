@@ -5,7 +5,7 @@ Mobile — Jurusan Teknologi Informasi, Politeknik Negeri Malang. Semua
 dikerjakan pakai Flutter SDK dan bahasa Dart. Tiap folder minggu isinya
 lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_14-blue)](portfolio-summary.md)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/) [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev/) [![Progress](https://img.shields.io/badge/progress-minggu_15-blue)](portfolio-summary.md)
 
 ## Profil
 
@@ -32,7 +32,7 @@ lengkap: kode, test, screenshot bukti, dan catatan pengerjaan saya.
 | 12 | Testing & Quality Assurance | Selesai | [`12-...`](12-week-12-testing-quality-assurance) |
 | 13 | CI/CD & Automation | Selesai | [`13-...`](13-week-13-ci-cd-automation) |
 | 14 | Deployment & Monitoring | Selesai | [`14-...`](14-week-14-deployment-monitoring) |
-| 15 | Secure Mobile Development | Belum mulai | [`15-...`](15-week-15-secure-mobile-development) |
+| 15 | Secure Mobile Development | Selesai | [`15-...`](15-week-15-secure-mobile-development) |
 | 16 | Final Project Expo | Belum mulai | [`16-...`](16-week-16-final-project-expo) |
 
 ## Cerita tiap minggu
@@ -162,6 +162,24 @@ pengujian tidak saya lakukan dan keterbatasannya saya dokumentasikan
 jujur di `docs/release-report.md` — termasuk keputusan menahan
 distribusi karena telemetri belum terhubung. Selengkapnya:
 [`14-.../README.md`](14-week-14-deployment-monitoring/README.md)
+
+### Minggu 15 — Secure Mobile Development
+
+Saya menghardening aplikasi yang sama (`week12_testing`) dan menaikkan versi
+jadi `1.0.1+4`. Tujuh temuan diperbaiki: API key tidak lagi di-prefill atau
+ditampilkan di Pengaturan (field disamarkan dan dikosongkan setelah simpan),
+key dikirim lewat header `x-goog-api-key` bukan `?key=`, error mentah
+diredaksi, akses secure storage dipusatkan di `ApiKeyStore`, logging hanya
+debug dan tanpa header/body/error, manifest dikeraskan (`allowBackup=false`,
+cleartext ditolak, `AD_ID` dibuang), serta build release di-obfuscate dengan
+debug symbols terpisah. Saya juga menulis threat model, security review
+(OWASP Mobile Top 10 2024 + privasi + transparansi AI), dan risk register
+berisi risiko residual yang diterima secara eksplisit. Hasil lokal: format 0
+berubah, analyze bersih, **53 test lulus** (42 lama + 11 test keamanan), APK
+53,2 MB, AAB 54,1 MB. Karena tidak ada perangkat/emulator Android, bukti
+runtime Android tidak saya klaim; workflow CI sudah diperbarui dan run-nya
+menunggu push berikutnya. Selengkapnya:
+[`15-.../README.md`](15-week-15-secure-mobile-development/README.md)
 
 ## Cara jalanin salah satu project
 

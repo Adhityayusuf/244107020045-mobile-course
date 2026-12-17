@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../../data/providers.dart';
 import '../../domain/entities/ai_message.dart';
@@ -11,7 +10,10 @@ import '../../data/repositories/ai_repository_impl.dart';
 /// use case ke notifier. Widget tidak pernah membuat repository sendiri.
 final aiRepositoryProvider = Provider<AiRepository>((ref) {
   final dio = ref.watch(dioProvider);
-  return AiRepositoryImpl(dio: dio, storage: const FlutterSecureStorage());
+  return AiRepositoryImpl(
+    dio: dio,
+    apiKeyStore: ref.watch(apiKeyStoreProvider),
+  );
 });
 
 final askAiProvider = Provider<AskAi>((ref) {

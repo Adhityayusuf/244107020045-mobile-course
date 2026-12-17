@@ -32,6 +32,11 @@ class Monitoring {
 
   static bool get firebaseReady => status == MonitoringStatus.terhubung;
 
+  /// Cetak ke konsol hanya saat debug. Build release tidak menghasilkan log.
+  static void _log(String message) {
+    if (kDebugMode) debugPrint(message);
+  }
+
   /// Pasang error handler (jobsheet bagian Crashlytics) lalu coba
   /// hubungkan Firebase. Tidak pernah melempar: kegagalan konfigurasi
   /// dicatat dan aplikasi tetap berjalan.
@@ -46,7 +51,7 @@ class Monitoring {
       };
       status = MonitoringStatus.terhubung;
       statusInfo = 'Crashlytics + Analytics aktif';
-      debugPrint('[monitoring] Firebase terhubung');
+      _log('[monitoring] Firebase terhubung');
     } catch (error) {
       status = MonitoringStatus.tanpaKonfigurasi;
       statusInfo = 'Firebase belum dikonfigurasi (log lokal aktif)';
@@ -61,7 +66,8 @@ class Monitoring {
         _recordLocal('uncaught', error);
         return true;
       };
-      debugPrint('[monitoring] Firebase belum dikonfigurasi: $error');
+      // Cukup tipe error; pesan mentah bisa memuat detail konfigurasi.
+      _log('[monitoring] Firebase belum dikonfigurasi: ${error.runtimeType}');
     }
   }
 
@@ -76,16 +82,16 @@ class Monitoring {
         name: 'beta_feedback_sent',
         parameters: {'screen_name': 'settings'},
       );
-      debugPrint('[monitoring] event beta_feedback_sent terkirim');
+      _log('[monitoring] event beta_feedback_sent terkirim');
       return;
     }
     _recordLocal('event', 'beta_feedback_sent (screen_name=settings)');
-    debugPrint('[monitoring] event beta_feedback_sent dicatat lokal');
+    _log('[monitoring] event beta_feedback_sent dicatat lokal');
   }
 
   static void _recordLocal(String kind, Object error) {
-    // Sengaja hanya menyimpan `runtimeType` + pesan pendek: jangan
-    // pernah menaruh stack trace mentah yang bisa memuat path/data
+    // Sengaja hanya menyimpan `runtimeType`: jangan pernah menaruh pesan
+    // exception atau stack trace mentah yang bisa memuat path/data
     // pribadi di log yang ikut didokumentasikan.
     final message = '$kind: ${error.runtimeType}';
     localLog.add(message);

@@ -51,11 +51,14 @@ jobs:
         working-directory: 12-week-12-testing-quality-assurance/week12_testing
 
       # 4. Build APK (instalasi / uji internal).
-      - run: flutter build apk --release
+      # Sejak Week 15 build release di-obfuscate dan simbol dipisah ke
+      # build/symbols/ agar stack trace produksi tetap bisa dibaca tanpa
+      # menyimpan nama simbol di binary.
+      - run: flutter build apk --release --obfuscate --split-debug-info=build/symbols
         working-directory: 12-week-12-testing-quality-assurance/week12_testing
 
       # 5. Build AAB (distribusi Google Play).
-      - run: flutter build appbundle --release
+      - run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
         working-directory: 12-week-12-testing-quality-assurance/week12_testing
 
       # 6. Simpan artefak agar bisa diunduh dari tab Actions.
@@ -65,5 +68,6 @@ jobs:
           path: |
             12-week-12-testing-quality-assurance/week12_testing/build/app/outputs/flutter-apk/app-release.apk
             12-week-12-testing-quality-assurance/week12_testing/build/app/outputs/bundle/release/app-release.aab
+            12-week-12-testing-quality-assurance/week12_testing/build/symbols/
           if-no-files-found: error
           retention-days: 7

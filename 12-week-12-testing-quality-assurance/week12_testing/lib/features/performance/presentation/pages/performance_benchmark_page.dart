@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -79,12 +80,15 @@ class _PerformanceBenchmarkPageState extends State<PerformanceBenchmarkPage> {
       _running = false;
     });
     final s = _summary!;
-    debugPrint(
-      'BENCHMARK frames=${s.totalFrames} jank=${s.jankFrames} '
-      'avg=${s.avgTotalMs.toStringAsFixed(2)} p95=${s.p95Ms.toStringAsFixed(2)} '
-      'worst=${s.worstMs.toStringAsFixed(2)} build=${s.avgBuildMs.toStringAsFixed(2)} '
-      'raster=${s.avgRasterMs.toStringAsFixed(2)}',
-    );
+    // Log benchmark hanya untuk debug; build release tidak mencetak log.
+    if (kDebugMode) {
+      debugPrint(
+        'BENCHMARK frames=${s.totalFrames} jank=${s.jankFrames} '
+        'avg=${s.avgTotalMs.toStringAsFixed(2)} p95=${s.p95Ms.toStringAsFixed(2)} '
+        'worst=${s.worstMs.toStringAsFixed(2)} build=${s.avgBuildMs.toStringAsFixed(2)} '
+        'raster=${s.avgRasterMs.toStringAsFixed(2)}',
+      );
+    }
   }
 
   @override

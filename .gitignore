@@ -125,3 +125,17 @@ app.*.map.json
 # (log output dan skrip screenshot tetap ada lokal)
 14-week-14-deployment-monitoring/*_output.txt
 14-week-14-deployment-monitoring/screenshots/*.py
+
+# Week 15: yang di-push hanya README.md, docs/, screenshots/*.png
+# (log output dan skrip screenshot tetap ada lokal)
+15-week-15-secure-mobile-development/*_output.txt
+15-week-15-secure-mobile-development/screenshots/*.py
+
+# Higiene secrets: keystore, properti signing, dan file environment lokal
+# tidak boleh masuk Git. Bila sempat ter-commit, anggap bocor dan rotasi.
+*.jks
+*.keystore
+key.properties
+.env
+.env.*
+!.env.example
