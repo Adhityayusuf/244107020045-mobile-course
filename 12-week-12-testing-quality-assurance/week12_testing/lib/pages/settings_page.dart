@@ -1,11 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
+import '../core/monitoring.dart';
 import '../data/providers.dart';
 
 final _prefsRepositoryProvider = prefsRepositoryProvider;
 final _secureStorage = FlutterSecureStorage();
+
+/// Versi aplikasi dari pubspec (nama + versi + build number).
+/// Gagal diambil hanya jika platform tidak mendukung (aman di test).
+final appVersionProvider = FutureProvider<String?>((ref) async {
+  try {
+    final info = await PackageInfo.fromPlatform();
+    return '${info.version}+${info.buildNumber}';
+  } catch (_) {
+    return null;
+  }
+});
 
 /// Menampilkan waktu terakhir aplikasi dibuka (dari SharedPreferences).
 final lastOpenedProvider = FutureProvider<String?>((ref) {
@@ -25,6 +38,7 @@ class SettingsPage extends ConsumerWidget {
     final dark = ref.watch(darkModeProvider);
     final lastOpened = ref.watch(lastOpenedProvider).value;
     final apiKeyAsync = ref.watch(aiApiKeyProvider);
+    final version = ref.watch(appVersionProvider).value;
     final apiKeyCtrl = TextEditingController(text: apiKeyAsync.value ?? '');
 
     return Scaffold(
@@ -43,6 +57,42 @@ class SettingsPage extends ConsumerWidget {
             leading: const Icon(Icons.history),
             title: const Text('Terakhir dibuka'),
             subtitle: Text(lastOpened ?? 'Belum tercatat'),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('Versi rilis beta'),
+            subtitle: Text(version ?? 'Tidak tersedia'),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.monitor_heart_outlined),
+            title: const Text('Status monitoring'),
+            subtitle: Text(Monitoring.statusInfo),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.feedback_outlined),
+            title: const Text('Kirim umpan balik beta'),
+            subtitle: const Text(
+              'Mencatat event beta_feedback_sent (tanpa data pribadi).',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              await Monitoring.logBetaFeedbackSent();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      Monitoring.firebaseReady
+                          ? 'Umpan balik terkirim ke Analytics.'
+                          : 'Umpan balik dicatat ke log lokal '
+                                '(Firebase belum dikonfigurasi).',
+                    ),
+                  ),
+                );
+              }
+            },
           ),
           const Divider(),
           ListTile(

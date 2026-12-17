@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod/misc.dart' show Override;
 
+import 'core/monitoring.dart';
 import 'data/local/notes_database_factory.dart';
 import 'data/prefs.dart';
 import 'data/preview_fakes.dart';
@@ -21,6 +22,10 @@ import 'pages/settings_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Monitoring rilis: pasang error handler + coba hubungkan Firebase.
+  // Tidak pernah gagal — bila Firebase belum dikonfigurasi, mencatat
+  // ke log lokal (lihat lib/core/monitoring.dart).
+  await Monitoring.init();
   await initializeDatabaseFactory();
   // Tandai waktu terakhir dibuka (kegagalan tidak boleh menghentikan app).
   try {

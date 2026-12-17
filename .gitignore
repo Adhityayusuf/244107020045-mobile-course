@@ -120,3 +120,8 @@ app.*.map.json
 12-week-12-testing-quality-assurance/**/*_output.txt
 11-week-11-performance-optimization/screenshots/*.py
 11-week-11-performance-optimization/*_output.txt
+
+# Week 14: yang di-push hanya README.md, docs/, screenshots/*.png
+# (log output dan skrip screenshot tetap ada lokal)
+14-week-14-deployment-monitoring/*_output.txt
+14-week-14-deployment-monitoring/screenshots/*.py
